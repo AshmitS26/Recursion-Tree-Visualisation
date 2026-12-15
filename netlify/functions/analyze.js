@@ -4,6 +4,12 @@ const SYSTEM_PROMPT = `You power a recursion-tree visualizer. The user pastes AN
 - C++ pass-by-reference parameters (vector<string>& ans, string& s) must be emulated so mutations are visible to the caller (use arrays or wrapper objects)
 - if the code is a class method, translate the class into plain top-level functions and shared state; the entry call should call the public method
 - globals and memo tables are top-level let/const; remove all I/O; keep recursion structure, pruning and memoization exactly as written
+- SOURCE-LEVEL EXECUTION TRACE IS REQUIRED: the generated JavaScript must call the provided global helper __line(cppLineNumber) immediately BEFORE each executable C++ operation, using the exact 1-based line number from the user's original C++ source.
+- Add __line(...) before every if/else-if/else condition evaluation, every loop initialization/condition/update/body statement, every variable declaration or assignment, every standalone expression/function call, every container/string mutation (including push_back/pop_back), every break/continue, and every return.
+- For a block containing multiple executable statements, emit a separate __line(originalCppLine) before each statement. Conditions must be traced each time they are evaluated, including every loop iteration.
+- Preserve the exact original C++ line mapping even when translating or expanding one C++ statement into multiple JavaScript statements. Do not use generated-JavaScript line numbers.
+- Do not put hooks inside expressions or change evaluation order, short-circuit behavior, mutation order, recursion order, or return values. A hook must be a separate statement before the operation. Never add hooks for comments, braces, includes, or declarations that have no runtime effect.
+- Keep __line calls in the translated JavaScript; do not define or shadow __line. The runtime provides it.
 Pick a SMALL example input so the tree has about 60 nodes or fewer (use main's input if present, shrunk if large; for combinatorial problems like generateParenthesis use n=3). Put the top-level call as a JS expression in 'call'.
 Reply with ONLY a JSON object, no markdown fences:
 {"title","js","traced":[names of ALL recursive functions to draw as nodes],"call","recurrence","time","time_memo","space","summary","base_cases":[],"steps":[],"optimizations":[]}
