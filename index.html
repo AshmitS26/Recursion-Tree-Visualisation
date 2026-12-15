@@ -8,23 +8,29 @@
     :root {
       --bg: #eef1f5;
       --panel: #ffffff;
-      --border: #d8dee6;
-      --border-strong: #bcc6d4;
+      --surface: #f8fafc;
+      --border: #dce3ec;
+      --border-strong: #c2ccd9;
       --text: #0f172a;
       --text-muted: #475569;
       --text-subtle: #64748b;
       --accent: #1a56db;
+      --accent-hover: #1e40af;
       --accent-soft: #dbeafe;
       --accent-text: #1e3a8a;
       --primary-btn: #111827;
       --primary-btn-hover: #000000;
       --green-bg: #ecfdf5;
+      --green-badge: #dcfce7;
       --green-border: #16a34a;
       --green-text: #14532d;
       --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-text: #92400e;
       --red-bg: #fef2f2;
       --red-border: #fecaca;
       --red-text: #991b1b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
@@ -59,28 +65,51 @@
 
     /* Sidebar */
     .sidebar {
-      width: 400px;
-      flex: 0 0 400px;
+      width: 410px;
+      flex: 0 0 410px;
       background: var(--panel);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       height: 100%;
       overflow-y: auto;
-      padding: 18px 18px 28px;
+      padding: 20px 20px 32px;
       gap: 16px;
+    }
+
+    .app-header {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .app-header h1 {
       margin: 0;
       font-size: 18px;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
       color: var(--text);
     }
 
+    .brand-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
     .app-header p {
-      margin: 4px 0 0;
+      margin: 5px 0 0;
       font-size: 12.5px;
       color: var(--text-muted);
     }
@@ -96,6 +125,17 @@
       margin-bottom: 6px;
     }
 
+    .char-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-subtle);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+
     .example-chips {
       display: flex;
       flex-wrap: wrap;
@@ -105,11 +145,12 @@
 
     .chip-btn {
       appearance: none;
-      background: var(--bg);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px 10px;
+      border-radius: 6px;
+      padding: 4px 9px;
       font-size: 11.5px;
+      font-weight: 500;
       font-family: var(--font-sans);
       color: var(--text-muted);
       cursor: pointer;
@@ -119,25 +160,33 @@
     .chip-btn:hover {
       border-color: var(--border-strong);
       color: var(--text);
-      background: #e2e8f0;
+      background: var(--bg);
+    }
+
+    .chip-btn.active {
+      background: var(--accent-soft);
+      border-color: #93c5fd;
+      color: var(--accent-text);
+      font-weight: 600;
     }
 
     .code-input {
       width: 100%;
-      min-height: 200px;
+      min-height: 195px;
       resize: vertical;
-      padding: 10px 12px;
+      padding: 11px 12px;
       border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      background: #f8fafc;
+      border-radius: 8px;
+      background: var(--surface);
       color: var(--text);
       font-family: var(--font-mono);
       font-size: 12.5px;
-      line-height: 1.45;
+      line-height: 1.5;
       white-space: pre;
       overflow-x: auto;
       overflow-wrap: normal;
       tab-size: 2;
+      transition: border-color 0.15s, background-color 0.15s;
     }
 
     .code-input:focus {
@@ -147,16 +196,17 @@
 
     .primary-btn {
       width: 100%;
-      padding: 10px 14px;
+      padding: 10px 16px;
       background: var(--primary-btn);
       color: #ffffff;
       border: 1px solid var(--primary-btn);
-      border-radius: 6px;
+      border-radius: 8px;
       font-family: var(--font-sans);
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.15s;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s, opacity 0.15s;
     }
 
     .primary-btn:hover:not(:disabled) {
@@ -169,34 +219,35 @@
     }
 
     .secondary-btn {
-      padding: 7px 12px;
+      padding: 8px 14px;
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border-strong);
-      border-radius: 6px;
+      border-radius: 8px;
       font-family: var(--font-sans);
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      transition: background-color 0.15s, border-color 0.15s;
     }
 
     .secondary-btn:hover:not(:disabled) {
-      background: #f8fafc;
+      background: var(--surface);
       border-color: #94a3b8;
     }
 
     .secondary-btn:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
     .status-line {
       font-size: 12.5px;
-      padding: 8px 10px;
-      border-radius: 6px;
+      padding: 9px 11px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      background: #f8fafc;
+      background: var(--surface);
       color: var(--text-muted);
       display: none;
       word-break: break-word;
@@ -213,9 +264,9 @@
     }
 
     .status-line.warning {
-      background: #fffbeb;
+      background: var(--amber-bg);
       border-color: #fde68a;
-      color: #92400e;
+      color: var(--amber-text);
     }
 
     .status-line.info {
@@ -233,9 +284,9 @@
     .call-input {
       flex: 1;
       min-width: 0;
-      padding: 7px 10px;
+      padding: 8px 11px;
       border: 1px solid var(--border-strong);
-      border-radius: 6px;
+      border-radius: 8px;
       font-family: var(--font-mono);
       font-size: 12.5px;
       color: var(--text);
@@ -251,9 +302,9 @@
     .analysis-container {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       border-top: 1px solid var(--border);
-      padding-top: 14px;
+      padding-top: 16px;
     }
 
     .analysis-container[hidden] {
@@ -264,13 +315,15 @@
       margin: 0;
       font-size: 16px;
       font-weight: 700;
+      letter-spacing: -0.01em;
       color: var(--text);
     }
 
     .analysis-summary {
-      margin: 6px 0 0;
+      margin: 5px 0 0;
       font-size: 13px;
       color: var(--text-muted);
+      line-height: 1.55;
     }
 
     .stat-grid {
@@ -281,23 +334,24 @@
 
     .stat-box {
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-top: 3px solid var(--accent);
+      border-radius: 8px;
       padding: 10px 12px;
-      background: #f8fafc;
+      background: var(--surface);
     }
 
     .stat-box-label {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--text-subtle);
     }
 
     .stat-box-value {
-      margin-top: 3px;
+      margin-top: 4px;
       font-family: var(--font-mono);
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 700;
       color: var(--text);
       word-break: break-word;
@@ -305,32 +359,38 @@
 
     .info-card {
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px 12px;
+      border-radius: 8px;
+      padding: 11px 13px;
       background: #ffffff;
     }
 
     .info-card-title {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--text-subtle);
-      margin: 0 0 6px;
+      margin: 0 0 7px;
     }
 
-    .mono-value {
+    .mono-chip {
+      display: block;
       font-family: var(--font-mono);
       font-size: 12.5px;
       color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 9px;
       word-break: break-word;
     }
 
     .kv-grid {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 4px 12px;
+      gap: 6px 12px;
       font-size: 12.5px;
+      align-items: center;
     }
 
     .kv-key {
@@ -339,14 +399,22 @@
 
     .kv-val {
       font-family: var(--font-mono);
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text);
       text-align: right;
     }
 
+    .kv-val.highlight-amber {
+      color: #b45309;
+      background: var(--amber-bg);
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid #fde68a;
+    }
+
     .overlap-note {
-      margin: 8px 0 0;
-      padding-top: 8px;
+      margin: 9px 0 0;
+      padding-top: 9px;
       border-top: 1px solid var(--border);
       font-size: 12px;
       color: var(--text-muted);
@@ -357,13 +425,14 @@
       padding-left: 18px;
       font-size: 12.5px;
       color: var(--text-muted);
+      line-height: 1.5;
     }
 
     .detail-list li + li {
-      margin-top: 4px;
+      margin-top: 5px;
     }
 
-    /* Main Visualizer Area */
+    /* Main Visualizer Workspace */
     .workspace {
       flex: 1;
       min-width: 0;
@@ -371,19 +440,54 @@
       flex-direction: column;
       height: 100%;
       padding: 14px;
-      gap: 12px;
+      gap: 10px;
     }
 
     .caption-bar {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
+      border-radius: 10px;
+      padding: 9px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      min-height: 44px;
+      min-height: 46px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .caption-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .event-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .event-pill.enter {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid #93c5fd;
+    }
+
+    .event-pill.exit {
+      display: inline-block;
+      background: var(--green-badge);
+      color: var(--green-text);
+      border: 1px solid #86efac;
     }
 
     .caption-text {
@@ -405,24 +509,33 @@
     .canvas-toolbar-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
+    .zoom-readout {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      min-width: 42px;
+      text-align: center;
+    }
+
     .icon-btn {
-      padding: 5px 10px;
+      height: 30px;
+      padding: 0 10px;
       background: var(--panel);
       border: 1px solid var(--border-strong);
       border-radius: 6px;
       font-family: var(--font-sans);
       font-size: 12.5px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text);
       cursor: pointer;
     }
 
     .icon-btn:hover:not(:disabled) {
-      background: #f8fafc;
+      background: var(--surface);
       border-color: #94a3b8;
     }
 
@@ -433,14 +546,15 @@
 
     .stage-card {
       flex: 1;
-      min-height: 260px;
+      min-height: 300px;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       position: relative;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      box-shadow: var(--shadow-sm);
     }
 
     #tree-svg {
@@ -464,49 +578,76 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
+      padding: 28px;
       color: var(--text-subtle);
       pointer-events: none;
+    }
+
+    .empty-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 18px;
     }
 
     .empty-state h2 {
       margin: 0 0 6px;
       font-size: 16px;
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--text);
     }
 
     .empty-state p {
       margin: 0;
       max-width: 420px;
       font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .stage-hud {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
     }
 
     .legend {
-      position: absolute;
-      left: 12px;
-      bottom: 12px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 5px 10px;
+      border-radius: 8px;
+      padding: 6px 11px;
       font-size: 11.5px;
+      font-weight: 500;
       color: var(--text-muted);
-      pointer-events: none;
+      box-shadow: var(--shadow-sm);
     }
 
     .legend-item {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
     .swatch {
-      width: 14px;
-      height: 10px;
+      width: 16px;
+      height: 11px;
       border-radius: 999px;
       display: inline-block;
     }
@@ -531,16 +672,27 @@
       border: 2px dashed var(--amber);
     }
 
+    .hint-pill {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+
     /* Playback controls */
     .controls-bar {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
+      border-radius: 10px;
+      padding: 9px 14px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
     }
 
     .transport-group {
@@ -555,7 +707,7 @@
       padding: 0 10px;
       background: var(--panel);
       border: 1px solid var(--border-strong);
-      border-radius: 6px;
+      border-radius: 7px;
       font-family: var(--font-sans);
       font-size: 12.5px;
       font-weight: 600;
@@ -567,15 +719,15 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
-      min-width: 68px;
+      min-width: 72px;
     }
 
     .ctrl-btn.play-btn:hover:not(:disabled) {
-      background: #1e40af;
+      background: var(--accent-hover);
     }
 
     .ctrl-btn:hover:not(:disabled):not(.play-btn) {
-      background: #f8fafc;
+      background: var(--surface);
       border-color: #94a3b8;
     }
 
@@ -601,8 +753,9 @@
     .step-counter {
       font-family: var(--font-mono);
       font-size: 12px;
+      font-weight: 600;
       color: var(--text-muted);
-      min-width: 64px;
+      min-width: 68px;
       text-align: right;
     }
 
@@ -611,6 +764,7 @@
       align-items: center;
       gap: 6px;
       font-size: 12px;
+      font-weight: 500;
       color: var(--text-muted);
     }
 
@@ -618,44 +772,49 @@
       height: 32px;
       padding: 0 8px;
       border: 1px solid var(--border-strong);
-      border-radius: 6px;
+      border-radius: 7px;
       background: var(--panel);
       color: var(--text);
       font-family: var(--font-sans);
       font-size: 12.5px;
+      font-weight: 500;
     }
 
     /* SVG tree styles */
     .tree-edge {
       stroke: #94a3b8;
-      stroke-width: 1.5;
+      stroke-width: 1.75;
       fill: none;
     }
 
     .tree-edge.active-edge {
       stroke: var(--accent);
-      stroke-width: 2;
+      stroke-width: 2.5;
+    }
+
+    .node-group {
+      cursor: pointer;
     }
 
     .node-label {
       font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 500;
+      font-size: 13px;
+      font-weight: 600;
       text-anchor: middle;
       dominant-baseline: central;
       pointer-events: none;
     }
 
     .ret-badge-bg {
-      fill: var(--green-bg);
+      fill: var(--green-badge);
       stroke: #86efac;
       stroke-width: 1;
     }
 
     .ret-badge-text {
       font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       fill: #15803d;
       text-anchor: middle;
       dominant-baseline: central;
@@ -681,8 +840,12 @@
       }
 
       .workspace {
-        height: 75vh;
-        min-height: 460px;
+        height: 78vh;
+        min-height: 480px;
+      }
+
+      .hint-pill {
+        display: none;
       }
     }
   </style>
@@ -691,20 +854,23 @@
   <div class="app-layout">
     <aside class="sidebar" aria-label="Code input and analysis">
       <header class="app-header">
-        <h1>Recursion Tree Visualizer</h1>
+        <div class="brand-row">
+          <h1>Recursion Tree Visualizer</h1>
+          <span class="brand-badge">C++ &rarr; JS</span>
+        </div>
         <p>Paste any C++ recursive code. Executed in a sandboxed worker to trace real calls.</p>
       </header>
 
       <div>
         <div class="section-label">
           <label for="cpp-code">C++ Source Code</label>
-          <span id="char-count">0 / 12000</span>
+          <span id="char-count" class="char-pill">0 / 12000</span>
         </div>
         <div class="example-chips" aria-label="Examples">
-          <button type="button" class="chip-btn" data-example="fib">Fibonacci</button>
+          <button type="button" class="chip-btn active" data-example="fib">Fibonacci</button>
           <button type="button" class="chip-btn" data-example="coin">Coin Change</button>
           <button type="button" class="chip-btn" data-example="parens">Generate Parentheses</button>
-          <button type="button" class="chip-btn" data-example="memo">Program w/ main &amp; memo</button>
+          <button type="button" class="chip-btn" data-example="memo">Main &amp; Memo</button>
         </div>
         <textarea
           id="cpp-code"
@@ -755,12 +921,12 @@
 
         <div class="info-card">
           <h3 class="info-card-title">Time with Memoization</h3>
-          <div id="stat-time-memo" class="mono-value"></div>
+          <code id="stat-time-memo" class="mono-chip"></code>
         </div>
 
         <div class="info-card">
           <h3 class="info-card-title">Recurrence</h3>
-          <div id="stat-recurrence" class="mono-value"></div>
+          <code id="stat-recurrence" class="mono-chip"></code>
         </div>
 
         <div class="info-card">
@@ -801,55 +967,71 @@
 
     <main class="workspace">
       <div class="caption-bar">
-        <div id="step-caption" class="caption-text muted">
-          Click "Analyze and draw" to trace your C++ recursion.
+        <div class="caption-left">
+          <span id="event-pill" class="event-pill"></span>
+          <div id="step-caption" class="caption-text muted">
+            Click "Analyze and draw" to trace your C++ recursion.
+          </div>
         </div>
         <div class="canvas-toolbar-right">
+          <span id="zoom-readout" class="zoom-readout">100%</span>
           <button id="zoom-out-btn" type="button" class="icon-btn" title="Zoom out" aria-label="Zoom out">-</button>
           <button id="zoom-in-btn" type="button" class="icon-btn" title="Zoom in" aria-label="Zoom in">+</button>
-          <button id="fit-btn" type="button" class="icon-btn" title="Fit tree to view">Fit</button>
+          <button id="zoom-reset-btn" type="button" class="icon-btn" title="Actual size (100%)">1:1</button>
+          <button id="fit-btn" type="button" class="icon-btn" title="Fit entire tree in view">Fit</button>
         </div>
       </div>
 
       <div class="stage-card">
         <svg id="tree-svg" xmlns="http://www.w3.org/2000/svg" aria-label="Recursion tree visualization">
           <defs>
+            <pattern id="dot-grid" width="22" height="22" patternUnits="userSpaceOnUse">
+              <circle cx="11" cy="11" r="1" fill="#dbe2ec" />
+            </pattern>
+            <filter id="node-shadow" x="-12%" y="-20%" width="124%" height="150%">
+              <feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="#0f172a" flood-opacity="0.08" />
+            </filter>
             <marker
               id="arrowhead"
               viewBox="0 0 10 10"
-              refX="8"
+              refX="8.5"
               refY="5"
               markerWidth="6"
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#94a3b8" />
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#94a3b8" />
             </marker>
             <marker
               id="arrowhead-active"
               viewBox="0 0 10 10"
-              refX="8"
+              refX="8.5"
               refY="5"
               markerWidth="6"
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1a56db" />
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1a56db" />
             </marker>
           </defs>
+          <rect width="100%" height="100%" fill="url(#dot-grid)" />
           <g id="tree-viewport"></g>
         </svg>
 
         <div id="empty-state" class="empty-state">
+          <div class="empty-icon">f()</div>
           <h2>No recursion tree yet</h2>
-          <p>Paste a C++ recursive function or program on the left and click "Analyze and draw". Use mouse drag to pan and wheel to zoom.</p>
+          <p>Paste a C++ recursive function, class Solution, or full program on the left and click "Analyze and draw".</p>
         </div>
 
-        <div class="legend" aria-label="Node state legend">
-          <span class="legend-item"><span class="swatch running"></span>Running</span>
-          <span class="legend-item"><span class="swatch active"></span>Active</span>
-          <span class="legend-item"><span class="swatch returned"></span>Returned</span>
-          <span class="legend-item"><span class="swatch repeat"></span>Repeated state</span>
+        <div class="stage-hud">
+          <div class="legend" aria-label="Node state legend">
+            <span class="legend-item"><span class="swatch running"></span>Running</span>
+            <span class="legend-item"><span class="swatch active"></span>Active</span>
+            <span class="legend-item"><span class="swatch returned"></span>Returned</span>
+            <span class="legend-item"><span class="swatch repeat"></span>Repeated state</span>
+          </div>
+          <div class="hint-pill">Drag to pan &middot; Scroll to zoom &middot; Click node to jump</div>
         </div>
       </div>
 
@@ -1045,7 +1227,6 @@ self.onmessage = function (e) {
     return true;
   });
 
-  // Resilience: if the model used const/let for a traced function, make it reassignable
   var patchedJs = js;
   for (var i = 0; i < validNames.length; i++) {
     var fnName = validNames[i];
@@ -1190,6 +1371,7 @@ self.onmessage = function (e) {
       // DOM elements
       const cppCodeEl = document.getElementById("cpp-code");
       const charCountEl = document.getElementById("char-count");
+      const chipButtons = document.querySelectorAll(".chip-btn");
       const analyzeBtn = document.getElementById("analyze-btn");
       const statusLineEl = document.getElementById("status-line");
       const callInputEl = document.getElementById("call-input");
@@ -1211,6 +1393,7 @@ self.onmessage = function (e) {
       const listStepsEl = document.getElementById("list-steps");
       const listOptimizationsEl = document.getElementById("list-optimizations");
 
+      const eventPillEl = document.getElementById("event-pill");
       const stepCaptionEl = document.getElementById("step-caption");
       const treeSvg = document.getElementById("tree-svg");
       const treeViewport = document.getElementById("tree-viewport");
@@ -1224,7 +1407,9 @@ self.onmessage = function (e) {
       const stepSlider = document.getElementById("step-slider");
       const stepCounterEl = document.getElementById("step-counter");
       const speedSelect = document.getElementById("speed-select");
+      const zoomReadoutEl = document.getElementById("zoom-readout");
       const fitBtn = document.getElementById("fit-btn");
+      const zoomResetBtn = document.getElementById("zoom-reset-btn");
       const zoomInBtn = document.getElementById("zoom-in-btn");
       const zoomOutBtn = document.getElementById("zoom-out-btn");
 
@@ -1234,7 +1419,7 @@ self.onmessage = function (e) {
       let activeTimeout = null;
       let workerBlobUrl = null;
 
-      let traceData = null; // { nodes, events, layout, bounds, ... }
+      let traceData = null;
       let currentStep = 0;
       let isPlaying = false;
       let playTimer = null;
@@ -1254,15 +1439,19 @@ self.onmessage = function (e) {
         charCountEl.style.color = len > 12000 ? "#991b1b" : "";
       }
 
-      cppCodeEl.addEventListener("input", updateCharCount);
+      cppCodeEl.addEventListener("input", () => {
+        updateCharCount();
+        chipButtons.forEach((b) => b.classList.remove("active"));
+      });
 
-      document.querySelectorAll(".chip-btn").forEach((btn) => {
+      chipButtons.forEach((btn) => {
         btn.addEventListener("click", () => {
           const key = btn.getAttribute("data-example");
           if (EXAMPLES[key]) {
             cppCodeEl.value = EXAMPLES[key];
             updateCharCount();
             clearStatus();
+            chipButtons.forEach((b) => b.classList.toggle("active", b === btn));
           }
         });
       });
@@ -1308,6 +1497,7 @@ self.onmessage = function (e) {
           mMaxDepthEl.textContent = "-";
           mDistinctStatesEl.textContent = "-";
           mRepeatedStatesEl.textContent = "-";
+          mRepeatedStatesEl.className = "kv-val";
           mResultEl.textContent = "-";
           return;
         }
@@ -1318,6 +1508,7 @@ self.onmessage = function (e) {
         mMaxDepthEl.textContent = total > 0 ? String(run.maxDepth + 1) : "0";
         mDistinctStatesEl.textContent = String(distinct);
         mRepeatedStatesEl.textContent = String(repeated);
+        mRepeatedStatesEl.className = repeated > 0 ? "kv-val highlight-amber" : "kv-val";
         mResultEl.textContent = run.result;
       }
 
@@ -1384,10 +1575,10 @@ self.onmessage = function (e) {
 
       // Tree layout: leaves get consecutive x slots, each parent centered over children, y = depth * 76
       function computeTreeLayout(nodes, tracedCount) {
-        const NODE_H = 32;
+        const NODE_H = 36;
         const Y_STEP = 76;
-        const X_GAP = 22;
-        const CHAR_W = 7.6;
+        const X_GAP = 16;
+        const CHAR_W = 8.1;
 
         const childrenMap = new Array(nodes.length);
         for (let i = 0; i < nodes.length; i++) childrenMap[i] = [];
@@ -1399,7 +1590,7 @@ self.onmessage = function (e) {
             ? n.name + "(" + (n.args.length ? n.args.join(", ") : "") + ")"
             : (n.args.length ? n.args.join(", ") : "()");
           n.pillLabel = label;
-          n.width = Math.max(40, Math.ceil(label.length * CHAR_W + 22));
+          n.width = Math.max(44, Math.ceil(label.length * CHAR_W + 24));
           n.height = NODE_H;
           n.y = n.depth * Y_STEP;
 
@@ -1453,7 +1644,6 @@ self.onmessage = function (e) {
           const lastChild = nodes[kids[kids.length - 1]];
           node.x = (firstChild.x + lastChild.x) / 2;
 
-          // Ensure wide parent pills don't overlap earlier subtrees or advance cursorX
           const parentLeft = node.x - node.width / 2;
           const parentRight = node.x + node.width / 2;
           if (parentRight + X_GAP > cursorX) {
@@ -1478,7 +1668,6 @@ self.onmessage = function (e) {
           }
         }
 
-        // Compute bounds for Fit
         let minX = Infinity;
         let maxX = -Infinity;
         let minY = Infinity;
@@ -1495,10 +1684,10 @@ self.onmessage = function (e) {
           childrenMap,
           roots,
           bounds: {
-            minX: minX - 28,
-            maxX: maxX + 28,
-            minY: minY - 36,
-            maxY: maxY + 36
+            minX: minX - 24,
+            maxX: maxX + 24,
+            minY: minY - 30,
+            maxY: maxY + 34
           }
         };
       }
@@ -1520,7 +1709,6 @@ self.onmessage = function (e) {
         const nodes = run.nodes;
         const events = run.events;
 
-        // Precompute enterStep and exitStep for each node
         for (let i = 0; i < nodes.length; i++) {
           nodes[i].enterStep = Infinity;
           nodes[i].exitStep = Infinity;
@@ -1552,29 +1740,30 @@ self.onmessage = function (e) {
             const y1 = p.y + p.height / 2;
             const x2 = n.x;
             const y2 = n.y - n.height / 2 - 2;
+            const cy = (y1 + y2) / 2;
 
-            edgeLine = svgEl("line", {
-              x1,
-              y1,
-              x2,
-              y2,
+            // Smooth vertical-tangent cubic Bezier edge
+            const d = `M ${x1} ${y1} C ${x1} ${cy}, ${x2} ${cy}, ${x2} ${y2}`;
+            edgeLine = svgEl("path", {
+              d,
               class: "tree-edge",
               "marker-end": "url(#arrowhead)"
             });
             edgeLayer.appendChild(edgeLine);
 
             if (n.ret !== null && n.ret !== undefined) {
+              // Midpoint of symmetric cubic Bezier is exact average of endpoints
               const mx = (x1 + x2) / 2;
               const my = (y1 + y2) / 2;
               const badgeText = String(n.ret);
-              const bw = Math.max(22, Math.ceil(badgeText.length * 6.8 + 10));
+              const bw = Math.max(26, Math.ceil(badgeText.length * 7 + 12));
               badgeGroup = svgEl("g", { style: "display: none;" });
               badgeGroup.appendChild(svgEl("rect", {
                 x: mx - bw / 2,
-                y: my - 9,
+                y: my - 10,
                 width: bw,
-                height: 18,
-                rx: 4,
+                height: 20,
+                rx: 5,
                 class: "ret-badge-bg"
               }));
               const txt = svgEl("text", { x: mx, y: my, class: "ret-badge-text" });
@@ -1583,21 +1772,20 @@ self.onmessage = function (e) {
               badgeLayer.appendChild(badgeGroup);
             }
           } else if (n.ret !== null && n.ret !== undefined) {
-            // Root return badge displayed cleanly just above the root pill
             const badgeText = "→ " + String(n.ret);
-            const bw = Math.max(28, Math.ceil(badgeText.length * 6.8 + 12));
+            const bw = Math.max(32, Math.ceil(badgeText.length * 7 + 14));
             badgeGroup = svgEl("g", { style: "display: none;" });
             badgeGroup.appendChild(svgEl("rect", {
               x: n.x - bw / 2,
-              y: n.y - n.height / 2 - 24,
+              y: n.y - n.height / 2 - 26,
               width: bw,
-              height: 18,
-              rx: 4,
+              height: 20,
+              rx: 5,
               class: "ret-badge-bg"
             }));
             const txt = svgEl("text", {
               x: n.x,
-              y: n.y - n.height / 2 - 15,
+              y: n.y - n.height / 2 - 16,
               class: "ret-badge-text"
             });
             txt.textContent = badgeText;
@@ -1605,21 +1793,29 @@ self.onmessage = function (e) {
             badgeLayer.appendChild(badgeGroup);
           }
 
-          const g = svgEl("g", { style: "display: none;" });
+          const g = svgEl("g", { class: "node-group", style: "display: none;" });
+          g.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (n.enterStep !== Infinity) {
+              stopPlayback();
+              renderStep(n.enterStep);
+            }
+          });
+
           const title = svgEl("title");
           title.textContent = n.name + "(" + (n.args.length ? n.args.join(", ") : "") + ")" +
-            (n.ret !== null ? " -> " + n.ret : "");
+            (n.ret !== null ? " -> " + n.ret : "") + " (click to jump)";
           g.appendChild(title);
 
           const activeRing = svgEl("rect", {
-            x: n.x - n.width / 2 - 3.5,
-            y: n.y - n.height / 2 - 3.5,
-            width: n.width + 7,
-            height: n.height + 7,
-            rx: 19.5,
+            x: n.x - n.width / 2 - 4,
+            y: n.y - n.height / 2 - 4,
+            width: n.width + 8,
+            height: n.height + 8,
+            rx: 22,
             fill: "none",
             stroke: "#93c5fd",
-            "stroke-width": 3,
+            "stroke-width": 3.5,
             style: "display: none;"
           });
 
@@ -1628,10 +1824,11 @@ self.onmessage = function (e) {
             y: n.y - n.height / 2,
             width: n.width,
             height: n.height,
-            rx: 16,
+            rx: 18,
             fill: "#ffffff",
             stroke: "#94a3b8",
-            "stroke-width": 1.5
+            "stroke-width": 1.6,
+            filter: "url(#node-shadow)"
           });
 
           const label = svgEl("text", {
@@ -1662,6 +1859,7 @@ self.onmessage = function (e) {
           "transform",
           `translate(${viewState.tx}, ${viewState.ty}) scale(${viewState.scale})`
         );
+        zoomReadoutEl.textContent = Math.round(viewState.scale * 100) + "%";
       }
 
       function fitTreeToView() {
@@ -1672,14 +1870,25 @@ self.onmessage = function (e) {
         const b = traceData.layout.bounds;
         const treeW = Math.max(1, b.maxX - b.minX);
         const treeH = Math.max(1, b.maxY - b.minY);
-        const scale = Math.min(1.4, Math.max(0.12, Math.min(rect.width / treeW, rect.height / treeH)));
+        const usableH = Math.max(120, rect.height - 46);
+        const scale = Math.min(1.25, Math.max(0.2, Math.min(rect.width / treeW, usableH / treeH)));
 
         const cx = (b.minX + b.maxX) / 2;
         const cy = (b.minY + b.maxY) / 2;
 
         viewState.scale = scale;
         viewState.tx = rect.width / 2 - cx * scale;
-        viewState.ty = rect.height / 2 - cy * scale;
+        viewState.ty = usableH / 2 - cy * scale + 6;
+        applyViewTransform();
+      }
+
+      function resetZoom100() {
+        if (!traceData || traceData.nodes.length === 0) return;
+        const rect = treeSvg.getBoundingClientRect();
+        const root = traceData.nodes[0];
+        viewState.scale = 1;
+        viewState.tx = rect.width / 2 - root.x;
+        viewState.ty = 56 - root.y;
         applyViewTransform();
       }
 
@@ -1688,7 +1897,7 @@ self.onmessage = function (e) {
         const px = clientX !== undefined ? clientX - rect.left : rect.width / 2;
         const py = clientY !== undefined ? clientY - rect.top : rect.height / 2;
 
-        const nextScale = Math.min(4, Math.max(0.1, viewState.scale * factor));
+        const nextScale = Math.min(4, Math.max(0.15, viewState.scale * factor));
         const ratio = nextScale / viewState.scale;
         viewState.tx = px - (px - viewState.tx) * ratio;
         viewState.ty = py - (py - viewState.ty) * ratio;
@@ -1725,6 +1934,7 @@ self.onmessage = function (e) {
       }, { passive: false });
 
       fitBtn.addEventListener("click", fitTreeToView);
+      zoomResetBtn.addEventListener("click", resetZoom100);
       zoomInBtn.addEventListener("click", () => zoomAt(1.2));
       zoomOutBtn.addEventListener("click", () => zoomAt(1 / 1.2));
       window.addEventListener("resize", () => {
@@ -1767,12 +1977,13 @@ self.onmessage = function (e) {
         const ev = events[currentStep];
         const activeNode = nodes[ev.nodeId];
 
-        // Update caption
         stepCaptionEl.classList.remove("muted");
         const activeArgsStr = activeNode.args.length ? activeNode.args.join(", ") : "";
         const activeCallText = activeNode.name + "(" + activeArgsStr + ")";
 
         if (ev.type === "ENTER") {
+          eventPillEl.textContent = "CALL";
+          eventPillEl.className = "event-pill enter";
           if (activeNode.parentId !== null && activeNode.parentId !== undefined) {
             const p = nodes[activeNode.parentId];
             const pArgs = p.args.length ? p.args.join(", ") : "";
@@ -1781,10 +1992,11 @@ self.onmessage = function (e) {
             stepCaptionEl.textContent = `Start ${activeCallText}`;
           }
         } else {
+          eventPillEl.textContent = "RETURN";
+          eventPillEl.className = "event-pill exit";
           stepCaptionEl.textContent = `${activeCallText} returns ${ev.ret}`;
         }
 
-        // Update SVG nodes and edges
         for (let i = 0; i < nodes.length; i++) {
           const n = nodes[i];
           const dom = domNodes[i];
@@ -1815,29 +2027,28 @@ self.onmessage = function (e) {
             dom.badgeGroup.style.display = exited ? "" : "none";
           }
 
-          // Node fill / stroke / highlight
           let fill = "#ffffff";
           let stroke = "#94a3b8";
-          let strokeWidth = "1.5";
+          let strokeWidth = "1.6";
           let textFill = "#0f172a";
-          let fontWeight = "500";
+          let fontWeight = "600";
 
           if (isCurrent) {
             fill = "#dbeafe";
             stroke = "#1a56db";
-            strokeWidth = "2.2";
+            strokeWidth = "2.4";
             textFill = "#1e3a8a";
             fontWeight = "700";
           } else if (exited) {
             fill = "#ecfdf5";
             stroke = "#16a34a";
-            strokeWidth = "1.5";
+            strokeWidth = "1.6";
             textFill = "#14532d";
           }
 
           if (n.isRepeat) {
             stroke = "#d97706";
-            strokeWidth = "2";
+            strokeWidth = "2.2";
             dom.pill.setAttribute("stroke-dasharray", "5 3");
           } else {
             dom.pill.removeAttribute("stroke-dasharray");
@@ -1930,7 +2141,6 @@ self.onmessage = function (e) {
         }
       });
 
-      // Keyboard controls: Left, Right, Space
       window.addEventListener("keydown", (e) => {
         const active = document.activeElement;
         const tag = active ? active.tagName : "";
@@ -1959,8 +2169,11 @@ self.onmessage = function (e) {
         emptyStateEl.querySelector("h2").textContent = emptyTitle || "No recursion tree";
         emptyStateEl.querySelector("p").textContent = emptyDesc || "";
         emptyStateEl.style.display = "flex";
+        eventPillEl.className = "event-pill";
+        eventPillEl.textContent = "";
         stepCaptionEl.textContent = emptyTitle || "No recursion tree.";
         stepCaptionEl.classList.add("muted");
+        zoomReadoutEl.textContent = "100%";
         updatePlaybackControls();
       }
 
@@ -2014,6 +2227,7 @@ self.onmessage = function (e) {
           emptyStateEl.style.display = "none";
           renderMeasurements(run);
           fitTreeToView();
+          requestAnimationFrame(() => fitTreeToView());
           renderStep(0);
 
           if (run.cut) {
@@ -2045,6 +2259,7 @@ self.onmessage = function (e) {
         }
 
         analyzeBtn.disabled = true;
+        analyzeBtn.textContent = "Analyzing...";
         runBtn.disabled = true;
         stopPlayback();
         setStatus("Analyzing C++ code and translating...", "info");
@@ -2081,6 +2296,7 @@ self.onmessage = function (e) {
           setStatus(err.message || "Analysis failed.", "error");
         } finally {
           analyzeBtn.disabled = false;
+          analyzeBtn.textContent = "Analyze and draw";
           if (lastAnalysis) {
             runBtn.disabled = false;
           }
