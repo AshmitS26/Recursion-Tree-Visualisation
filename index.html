@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recursion Tree Visualizer</title>
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --panel: #ffffff;
+      --border: #d8dee6;
+      --border-strong: #bcc6d4;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #1a56db;
+      --accent-soft: #dbeafe;
+      --accent-text: #1e3a8a;
+      --primary-btn: #111827;
+      --primary-btn-hover: #000000;
+      --green-bg: #ecfdf5;
+      --green-border: #16a34a;
+      --green-text: #14532d;
+      --amber: #d97706;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --red-text: #991b1b;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-layout {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 400px;
+      flex: 0 0 400px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow-y: auto;
+      padding: 18px 18px 28px;
+      gap: 16px;
+    }
+
+    .app-header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .app-header p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .example-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-family: var(--font-sans);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: #e2e8f0;
+    }
+
+    .code-input {
+      width: 100%;
+      min-height: 200px;
+      resize: vertical;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: #f8fafc;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.45;
+      white-space: pre;
+      overflow-x: auto;
+      overflow-wrap: normal;
+      tab-size: 2;
+    }
+
+    .code-input:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--primary-btn);
+      color: #ffffff;
+      border: 1px solid var(--primary-btn);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: var(--primary-btn-hover);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      padding: 7px 12px;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .secondary-btn:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .secondary-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status-line {
+      font-size: 12.5px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-muted);
+      display: none;
+      word-break: break-word;
+    }
+
+    .status-line.visible {
+      display: block;
+    }
+
+    .status-line.error {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    .status-line.warning {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .status-line.info {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .call-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .call-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .call-input:disabled {
+      background: #f1f5f9;
+      color: var(--text-subtle);
+    }
+
+    /* Analysis panel */
+    .analysis-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .analysis-container[hidden] {
+      display: none;
+    }
+
+    .analysis-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .analysis-summary {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+
+    .stat-box-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+    }
+
+    .stat-box-value {
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .info-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #ffffff;
+    }
+
+    .info-card-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      margin: 0 0 6px;
+    }
+
+    .mono-value {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 12px;
+      font-size: 12.5px;
+    }
+
+    .kv-key {
+      color: var(--text-muted);
+    }
+
+    .kv-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .overlap-note {
+      margin: 8px 0 0;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .detail-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .detail-list li + li {
+      margin-top: 4px;
+    }
+
+    /* Main Visualizer Area */
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    .caption-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+    }
+
+    .caption-text {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .caption-text.muted {
+      font-family: var(--font-sans);
+      font-weight: 400;
+      color: var(--text-subtle);
+    }
+
+    .canvas-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      padding: 5px 10px;
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .stage-card {
+      flex: 1;
+      min-height: 260px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #tree-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #tree-svg.dragging {
+      cursor: grabbing;
+    }
+
+    .empty-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      margin: 0;
+      max-width: 420px;
+      font-size: 13px;
+    }
+
+    .legend {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .swatch.running {
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+    }
+
+    .swatch.active {
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+    }
+
+    .swatch.returned {
+      background: var(--green-bg);
+      border: 1.5px solid var(--green-border);
+    }
+
+    .swatch.repeat {
+      background: #ffffff;
+      border: 2px dashed var(--amber);
+    }
+
+    /* Playback controls */
+    .controls-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .transport-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ctrl-btn {
+      min-width: 34px;
+      height: 32px;
+      padding: 0 10px;
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .ctrl-btn.play-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      min-width: 68px;
+    }
+
+    .ctrl-btn.play-btn:hover:not(:disabled) {
+      background: #1e40af;
+    }
+
+    .ctrl-btn:hover:not(:disabled):not(.play-btn) {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .slider-wrap {
+      flex: 1;
+      min-width: 140px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #step-slider {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .step-counter {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 64px;
+      text-align: right;
+    }
+
+    .speed-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .speed-select {
+      height: 32px;
+      padding: 0 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+    }
+
+    /* SVG tree styles */
+    .tree-edge {
+      stroke: #94a3b8;
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    .tree-edge.active-edge {
+      stroke: var(--accent);
+      stroke-width: 2;
+    }
+
+    .node-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .ret-badge-bg {
+      fill: var(--green-bg);
+      stroke: #86efac;
+      stroke-width: 1;
+    }
+
+    .ret-badge-text {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      fill: #15803d;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    /* Responsive mobile stacking */
+    @media (max-width: 900px) {
+      .app-layout {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+
+      .sidebar {
+        width: 100%;
+        flex: none;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        overflow-y: visible;
+      }
+
+      .workspace {
+        height: 75vh;
+        min-height: 460px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="Code input and analysis">
+      <header class="app-header">
+        <h1>Recursion Tree Visualizer</h1>
+        <p>Paste any C++ recursive code. Executed in a sandboxed worker to trace real calls.</p>
+      </header>
+
+      <div>
+        <div class="section-label">
+          <label for="cpp-code">C++ Source Code</label>
+          <span id="char-count">0 / 12000</span>
+        </div>
+        <div class="example-chips" aria-label="Examples">
+          <button type="button" class="chip-btn" data-example="fib">Fibonacci</button>
+          <button type="button" class="chip-btn" data-example="coin">Coin Change</button>
+          <button type="button" class="chip-btn" data-example="parens">Generate Parentheses</button>
+          <button type="button" class="chip-btn" data-example="memo">Program w/ main &amp; memo</button>
+        </div>
+        <textarea
+          id="cpp-code"
+          class="code-input"
+          spellcheck="false"
+          wrap="off"
+          placeholder="Paste any C++ function, class Solution, or full program..."
+        ></textarea>
+      </div>
+
+      <button id="analyze-btn" type="button" class="primary-btn">Analyze and draw</button>
+
+      <div id="status-line" class="status-line" role="status" aria-live="polite"></div>
+
+      <div>
+        <div class="section-label">
+          <label for="call-input">Call to run</label>
+        </div>
+        <div class="call-row">
+          <input
+            id="call-input"
+            type="text"
+            class="call-input"
+            placeholder="e.g. fib(5)"
+            disabled
+            spellcheck="false"
+          />
+          <button id="run-btn" type="button" class="secondary-btn" disabled>Run</button>
+        </div>
+      </div>
+
+      <section id="analysis-container" class="analysis-container" hidden aria-label="Complexity and explanation">
+        <div>
+          <h2 id="analysis-title" class="analysis-title"></h2>
+          <p id="analysis-summary" class="analysis-summary"></p>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-box-label">Time</div>
+            <div id="stat-time" class="stat-box-value"></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label">Space</div>
+            <div id="stat-space" class="stat-box-value"></div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h3 class="info-card-title">Time with Memoization</h3>
+          <div id="stat-time-memo" class="mono-value"></div>
+        </div>
+
+        <div class="info-card">
+          <h3 class="info-card-title">Recurrence</h3>
+          <div id="stat-recurrence" class="mono-value"></div>
+        </div>
+
+        <div class="info-card">
+          <h3 class="info-card-title">Measured on this run</h3>
+          <div class="kv-grid">
+            <span class="kv-key">Total calls</span>
+            <span id="m-total-calls" class="kv-val">-</span>
+            <span class="kv-key">Max depth</span>
+            <span id="m-max-depth" class="kv-val">-</span>
+            <span class="kv-key">Distinct states</span>
+            <span id="m-distinct-states" class="kv-val">-</span>
+            <span class="kv-key">Repeated states</span>
+            <span id="m-repeated-states" class="kv-val">-</span>
+            <span class="kv-key">Result</span>
+            <span id="m-result" class="kv-val">-</span>
+          </div>
+          <p id="overlap-note" class="overlap-note">
+            Repeated states indicate overlapping subproblems where memoization can cache results and skip redundant work.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <h3 class="info-card-title">Base Cases</h3>
+          <ul id="list-base-cases" class="detail-list"></ul>
+        </div>
+
+        <div class="info-card">
+          <h3 class="info-card-title">How a Call Works</h3>
+          <ol id="list-steps" class="detail-list"></ol>
+        </div>
+
+        <div class="info-card">
+          <h3 class="info-card-title">Ways to Improve It</h3>
+          <ul id="list-optimizations" class="detail-list"></ul>
+        </div>
+      </section>
+    </aside>
+
+    <main class="workspace">
+      <div class="caption-bar">
+        <div id="step-caption" class="caption-text muted">
+          Click "Analyze and draw" to trace your C++ recursion.
+        </div>
+        <div class="canvas-toolbar-right">
+          <button id="zoom-out-btn" type="button" class="icon-btn" title="Zoom out" aria-label="Zoom out">-</button>
+          <button id="zoom-in-btn" type="button" class="icon-btn" title="Zoom in" aria-label="Zoom in">+</button>
+          <button id="fit-btn" type="button" class="icon-btn" title="Fit tree to view">Fit</button>
+        </div>
+      </div>
+
+      <div class="stage-card">
+        <svg id="tree-svg" xmlns="http://www.w3.org/2000/svg" aria-label="Recursion tree visualization">
+          <defs>
+            <marker
+              id="arrowhead"
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#94a3b8" />
+            </marker>
+            <marker
+              id="arrowhead-active"
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1a56db" />
+            </marker>
+          </defs>
+          <g id="tree-viewport"></g>
+        </svg>
+
+        <div id="empty-state" class="empty-state">
+          <h2>No recursion tree yet</h2>
+          <p>Paste a C++ recursive function or program on the left and click "Analyze and draw". Use mouse drag to pan and wheel to zoom.</p>
+        </div>
+
+        <div class="legend" aria-label="Node state legend">
+          <span class="legend-item"><span class="swatch running"></span>Running</span>
+          <span class="legend-item"><span class="swatch active"></span>Active</span>
+          <span class="legend-item"><span class="swatch returned"></span>Returned</span>
+          <span class="legend-item"><span class="swatch repeat"></span>Repeated state</span>
+        </div>
+      </div>
+
+      <div class="controls-bar" aria-label="Animation controls">
+        <div class="transport-group">
+          <button id="first-btn" type="button" class="ctrl-btn" title="First step" aria-label="First step" disabled>|&lt;</button>
+          <button id="prev-btn" type="button" class="ctrl-btn" title="Previous step (Left arrow)" aria-label="Previous step" disabled>&lt;</button>
+          <button id="play-btn" type="button" class="ctrl-btn play-btn" title="Play / Pause (Space)" disabled>Play</button>
+          <button id="next-btn" type="button" class="ctrl-btn" title="Next step (Right arrow)" aria-label="Next step" disabled>&gt;</button>
+          <button id="last-btn" type="button" class="ctrl-btn" title="Last step" aria-label="Last step" disabled>&gt;|</button>
+        </div>
+
+        <div class="slider-wrap">
+          <input id="step-slider" type="range" min="0" max="0" value="0" aria-label="Animation step" disabled />
+          <span id="step-counter" class="step-counter">0 / 0</span>
+        </div>
+
+        <div class="speed-wrap">
+          <label for="speed-select">Speed</label>
+          <select id="speed-select" class="speed-select">
+            <option value="900">Slow</option>
+            <option value="420" selected>Normal</option>
+            <option value="120">Fast</option>
+          </select>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const EXAMPLES = {
+        fib: `int fib(int n) {
+  if (n <= 1) return n;
+  return fib(n - 1) + fib(n - 2);
+}`,
+        coin: `#include <vector>
+#include <algorithm>
+using namespace std;
+
+const int INF = 1e9;
+
+int coinChange(vector<int>& coins, int v) {
+  if (v == 0) return 0;
+  if (v < 0) return INF;
+  int best = INF;
+  for (int c : coins) {
+    best = min(best, 1 + coinChange(coins, v - c));
+  }
+  return best;
+}`,
+        parens: `class Solution {
+public:
+  void func(vector<string>& ans, string& s, int n, int open, int close) {
+    if (s.size() == 2 * n) {
+      ans.push_back(s);
+      return;
+    }
+    if (open < n) {
+      s.push_back('(');
+      func(ans, s, n, open + 1, close);
+      s.pop_back();
+    }
+    if (close < open) {
+      s.push_back(')');
+      func(ans, s, n, open, close + 1);
+      s.pop_back();
+    }
+  }
+
+  vector<string> generateParenthesis(int n) {
+    vector<string> ans;
+    string s = "";
+    func(ans, s, n, 0, 0);
+    return ans;
+  }
+};`,
+        memo: `#include <iostream>
+#include <cstring>
+using namespace std;
+
+int memo[100];
+
+int ways(int n) {
+  if (n < 0) return 0;
+  if (n == 0) return 1;
+  if (memo[n] != -1) return memo[n];
+  return memo[n] = ways(n - 1) + ways(n - 2) + ways(n - 3);
+}
+
+int main() {
+  memset(memo, -1, sizeof(memo));
+  cout << ways(5) << endl;
+  return 0;
+}`
+      };
+
+      const WORKER_SOURCE = `
+"use strict";
+
+function toSerializable(v, seen) {
+  if (!seen) seen = new Set();
+  if (v === Infinity) return "__INF__";
+  if (v === -Infinity) return "__NINF__";
+  if (typeof v === "number" && Number.isNaN(v)) return "__NAN__";
+  if (v === null || typeof v !== "object") return v;
+  if (seen.has(v)) return "[Circular]";
+  seen.add(v);
+  var res;
+  if (v instanceof Map) {
+    var simple = true;
+    v.forEach(function (_, k) {
+      if (typeof k !== "string" && typeof k !== "number" && typeof k !== "boolean") {
+        simple = false;
+      }
+    });
+    if (simple) {
+      res = {};
+      v.forEach(function (val, k) {
+        res[String(k)] = toSerializable(val, seen);
+      });
+    } else {
+      res = [];
+      v.forEach(function (val, k) {
+        res.push([toSerializable(k, seen), toSerializable(val, seen)]);
+      });
+    }
+  } else if (v instanceof Set) {
+    res = [];
+    v.forEach(function (val) {
+      res.push(toSerializable(val, seen));
+    });
+  } else if (Array.isArray(v)) {
+    res = v.map(function (item) { return toSerializable(item, seen); });
+  } else {
+    res = {};
+    var keys = Object.keys(v);
+    for (var i = 0; i < keys.length; i++) {
+      res[keys[i]] = toSerializable(v[keys[i]], seen);
+    }
+  }
+  seen.delete(v);
+  return res;
+}
+
+function serializeRaw(v, isReturn) {
+  if (v === undefined) return isReturn ? "void" : "undefined";
+  if (v === Infinity) return "∞";
+  if (v === -Infinity) return "-∞";
+  if (typeof v === "number") return Number.isNaN(v) ? "NaN" : String(v);
+  if (typeof v === "boolean" || v === null) return String(v);
+  if (typeof v === "string") return JSON.stringify(v);
+  try {
+    var json = JSON.stringify(toSerializable(v));
+    if (typeof json !== "string") return String(v);
+    return json
+      .replace(/"__INF__"/g, "∞")
+      .replace(/"__NINF__"/g, "-∞")
+      .replace(/"__NAN__"/g, "NaN");
+  } catch (e) {
+    return String(v);
+  }
+}
+
+function formatShort(v, isReturn) {
+  var s = serializeRaw(v, isReturn);
+  if (s.length > 24) {
+    return s.slice(0, 23) + "…";
+  }
+  return s;
+}
+
+self.onmessage = function (e) {
+  var data = e.data || {};
+  var js = String(data.js || "");
+  var traced = Array.isArray(data.traced) ? data.traced : [];
+  var call = String(data.call || "").trim().replace(/;+$/, "");
+  var maxNodes = typeof data.maxNodes === "number" ? data.maxNodes : 500;
+  var maxDepth = typeof data.maxDepth === "number" ? data.maxDepth : 150;
+
+  if (!call) {
+    self.postMessage({ ok: false, error: "No call expression provided." });
+    return;
+  }
+
+  var seenNames = {};
+  var validNames = traced.filter(function (n) {
+    if (typeof n !== "string" || !/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(n)) return false;
+    if (seenNames[n]) return false;
+    seenNames[n] = true;
+    return true;
+  });
+
+  // Resilience: if the model used const/let for a traced function, make it reassignable
+  var patchedJs = js;
+  for (var i = 0; i < validNames.length; i++) {
+    var fnName = validNames[i];
+    var constRe = new RegExp("^(\\\\s*)const(\\\\s+" + fnName + "\\\\s*=)", "gm");
+    patchedJs = patchedJs.replace(constRe, "$1let$2");
+  }
+
+  var nodes = [];
+  var events = [];
+  var stack = [];
+  var seenStates = new Set();
+  var maxObservedDepth = -1;
+  var cutReason = null;
+
+  function __enter(name, rawArgs) {
+    var depth = stack.length;
+    if (depth >= maxDepth) {
+      cutReason = "Max depth (" + maxDepth + ") reached — tree was cut, use a smaller input.";
+      var err = new Error(cutReason);
+      err.__traceAbort = true;
+      throw err;
+    }
+    if (nodes.length >= maxNodes) {
+      cutReason = "Max node limit (" + maxNodes + ") reached — tree was cut, use a smaller input.";
+      var err2 = new Error(cutReason);
+      err2.__traceAbort = true;
+      throw err2;
+    }
+
+    var argsArr = Array.prototype.slice.call(rawArgs || []);
+    var shortArgs = argsArr.map(function (a) { return formatShort(a, false); });
+    var rawStateArgs = argsArr.map(function (a) {
+      var s = serializeRaw(a, false);
+      return s.length > 500 ? s.slice(0, 500) : s;
+    });
+    var stateKey = name + "(" + rawStateArgs.join(", ") + ")";
+    var isRepeat = seenStates.has(stateKey);
+    seenStates.add(stateKey);
+
+    var parentId = stack.length > 0 ? stack[stack.length - 1] : null;
+    var id = nodes.length;
+    if (depth > maxObservedDepth) maxObservedDepth = depth;
+
+    var node = {
+      id: id,
+      parentId: parentId,
+      name: name,
+      args: shortArgs,
+      argsText: shortArgs.length > 0 ? shortArgs.join(", ") : "()",
+      ret: null,
+      depth: depth,
+      isRepeat: isRepeat
+    };
+    nodes.push(node);
+    stack.push(id);
+    events.push({ type: "ENTER", nodeId: id });
+    return id;
+  }
+
+  function __exit(id, retVal) {
+    if (stack.length > 0 && stack[stack.length - 1] === id) {
+      stack.pop();
+    }
+    var retStr = formatShort(retVal, true);
+    nodes[id].ret = retStr;
+    events.push({ type: "EXIT", nodeId: id, ret: retStr });
+  }
+
+  var wrapLines = validNames.map(function (name) {
+    return (
+      "if (typeof " + name + " === 'function') {\\n" +
+      "  const __orig_" + name + " = " + name + ";\\n" +
+      "  " + name + " = function () {\\n" +
+      "    const __id = __enter(" + JSON.stringify(name) + ", arguments);\\n" +
+      "    try {\\n" +
+      "      const __res = __orig_" + name + ".apply(this, arguments);\\n" +
+      "      __exit(__id, __res);\\n" +
+      "      return __res;\\n" +
+      "    } catch (__err) {\\n" +
+      "      if (!__err || !__err.__traceAbort) {\\n" +
+      "        __exit(__id, 'ERR');\\n" +
+      "      }\\n" +
+      "      throw __err;\\n" +
+      "    }\\n" +
+      "  };\\n" +
+      "}"
+    );
+  }).join("\\n");
+
+  var runnerBody =
+    patchedJs + "\\n" +
+    wrapLines + "\\n" +
+    "return (" + call + ");";
+
+  var fn;
+  try {
+    fn = new Function("__enter", "__exit", runnerBody);
+  } catch (syntaxErr) {
+    self.postMessage({
+      ok: false,
+      error: "JS compilation error: " + (syntaxErr && syntaxErr.message ? syntaxErr.message : String(syntaxErr))
+    });
+    return;
+  }
+
+  try {
+    var result = fn(__enter, __exit);
+    self.postMessage({
+      ok: true,
+      nodes: nodes,
+      events: events,
+      distinctStates: seenStates.size,
+      maxDepth: maxObservedDepth,
+      result: formatShort(result, true),
+      cut: false,
+      cutReason: null
+    });
+  } catch (runErr) {
+    if (runErr && runErr.__traceAbort) {
+      self.postMessage({
+        ok: true,
+        nodes: nodes,
+        events: events,
+        distinctStates: seenStates.size,
+        maxDepth: maxObservedDepth,
+        result: "(cut)",
+        cut: true,
+        cutReason: cutReason
+      });
+    } else {
+      self.postMessage({
+        ok: false,
+        error: "Runtime error: " + (runErr && runErr.message ? runErr.message : String(runErr)),
+        nodes: nodes,
+        events: events
+      });
+    }
+  }
+};
+`;
+
+      // DOM elements
+      const cppCodeEl = document.getElementById("cpp-code");
+      const charCountEl = document.getElementById("char-count");
+      const analyzeBtn = document.getElementById("analyze-btn");
+      const statusLineEl = document.getElementById("status-line");
+      const callInputEl = document.getElementById("call-input");
+      const runBtn = document.getElementById("run-btn");
+
+      const analysisContainerEl = document.getElementById("analysis-container");
+      const analysisTitleEl = document.getElementById("analysis-title");
+      const analysisSummaryEl = document.getElementById("analysis-summary");
+      const statTimeEl = document.getElementById("stat-time");
+      const statSpaceEl = document.getElementById("stat-space");
+      const statTimeMemoEl = document.getElementById("stat-time-memo");
+      const statRecurrenceEl = document.getElementById("stat-recurrence");
+      const mTotalCallsEl = document.getElementById("m-total-calls");
+      const mMaxDepthEl = document.getElementById("m-max-depth");
+      const mDistinctStatesEl = document.getElementById("m-distinct-states");
+      const mRepeatedStatesEl = document.getElementById("m-repeated-states");
+      const mResultEl = document.getElementById("m-result");
+      const listBaseCasesEl = document.getElementById("list-base-cases");
+      const listStepsEl = document.getElementById("list-steps");
+      const listOptimizationsEl = document.getElementById("list-optimizations");
+
+      const stepCaptionEl = document.getElementById("step-caption");
+      const treeSvg = document.getElementById("tree-svg");
+      const treeViewport = document.getElementById("tree-viewport");
+      const emptyStateEl = document.getElementById("empty-state");
+
+      const firstBtn = document.getElementById("first-btn");
+      const prevBtn = document.getElementById("prev-btn");
+      const playBtn = document.getElementById("play-btn");
+      const nextBtn = document.getElementById("next-btn");
+      const lastBtn = document.getElementById("last-btn");
+      const stepSlider = document.getElementById("step-slider");
+      const stepCounterEl = document.getElementById("step-counter");
+      const speedSelect = document.getElementById("speed-select");
+      const fitBtn = document.getElementById("fit-btn");
+      const zoomInBtn = document.getElementById("zoom-in-btn");
+      const zoomOutBtn = document.getElementById("zoom-out-btn");
+
+      // App state
+      let lastAnalysis = null;
+      let activeWorker = null;
+      let activeTimeout = null;
+      let workerBlobUrl = null;
+
+      let traceData = null; // { nodes, events, layout, bounds, ... }
+      let currentStep = 0;
+      let isPlaying = false;
+      let playTimer = null;
+
+      // SVG pan/zoom state
+      let viewState = { tx: 0, ty: 0, scale: 1 };
+      let isDragging = false;
+      let dragStart = { x: 0, y: 0, tx: 0, ty: 0 };
+
+      // Initialize default code
+      cppCodeEl.value = EXAMPLES.fib;
+      updateCharCount();
+
+      function updateCharCount() {
+        const len = cppCodeEl.value.length;
+        charCountEl.textContent = len + " / 12000";
+        charCountEl.style.color = len > 12000 ? "#991b1b" : "";
+      }
+
+      cppCodeEl.addEventListener("input", updateCharCount);
+
+      document.querySelectorAll(".chip-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-example");
+          if (EXAMPLES[key]) {
+            cppCodeEl.value = EXAMPLES[key];
+            updateCharCount();
+            clearStatus();
+          }
+        });
+      });
+
+      function setStatus(message, kind) {
+        statusLineEl.textContent = message;
+        statusLineEl.className = "status-line visible " + (kind || "info");
+      }
+
+      function clearStatus() {
+        statusLineEl.textContent = "";
+        statusLineEl.className = "status-line";
+      }
+
+      function setListItems(el, items, fallbackText) {
+        el.textContent = "";
+        const arr = Array.isArray(items) && items.length > 0 ? items : [fallbackText];
+        arr.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = String(item);
+          el.appendChild(li);
+        });
+      }
+
+      function renderAnalysis(analysis) {
+        analysisTitleEl.textContent = analysis.title || "Recursive Function";
+        analysisSummaryEl.textContent = analysis.summary || "";
+        statTimeEl.textContent = analysis.time || "-";
+        statSpaceEl.textContent = analysis.space || "-";
+        statTimeMemoEl.textContent = analysis.time_memo || "-";
+        statRecurrenceEl.textContent = analysis.recurrence || "-";
+
+        setListItems(listBaseCasesEl, analysis.base_cases, "None specified.");
+        setListItems(listStepsEl, analysis.steps, "No step breakdown provided.");
+        setListItems(listOptimizationsEl, analysis.optimizations, "No further optimizations suggested.");
+
+        analysisContainerEl.hidden = false;
+      }
+
+      function renderMeasurements(run) {
+        if (!run) {
+          mTotalCallsEl.textContent = "-";
+          mMaxDepthEl.textContent = "-";
+          mDistinctStatesEl.textContent = "-";
+          mRepeatedStatesEl.textContent = "-";
+          mResultEl.textContent = "-";
+          return;
+        }
+        const total = run.nodes.length;
+        const distinct = run.distinctStates;
+        const repeated = Math.max(0, total - distinct);
+        mTotalCallsEl.textContent = String(total);
+        mMaxDepthEl.textContent = total > 0 ? String(run.maxDepth + 1) : "0";
+        mDistinctStatesEl.textContent = String(distinct);
+        mRepeatedStatesEl.textContent = String(repeated);
+        mResultEl.textContent = run.result;
+      }
+
+      function extractJsonFromText(rawText) {
+        const firstBrace = rawText.indexOf("{");
+        const lastBrace = rawText.lastIndexOf("}");
+        if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+          throw new Error("Response did not contain a JSON object.");
+        }
+        const jsonSlice = rawText.slice(firstBrace, lastBrace + 1);
+        return JSON.parse(jsonSlice);
+      }
+
+      function stopWorker() {
+        if (activeTimeout !== null) {
+          clearTimeout(activeTimeout);
+          activeTimeout = null;
+        }
+        if (activeWorker) {
+          activeWorker.terminate();
+          activeWorker = null;
+        }
+      }
+
+      function getWorkerUrl() {
+        if (!workerBlobUrl) {
+          const blob = new Blob([WORKER_SOURCE], { type: "application/javascript" });
+          workerBlobUrl = URL.createObjectURL(blob);
+        }
+        return workerBlobUrl;
+      }
+
+      function runInWorker(js, traced, callExpr) {
+        return new Promise((resolve, reject) => {
+          stopWorker();
+          const worker = new Worker(getWorkerUrl());
+          activeWorker = worker;
+
+          activeTimeout = setTimeout(() => {
+            stopWorker();
+            reject(new Error("Execution timed out after 5 seconds — tree was cut, use a smaller input."));
+          }, 5000);
+
+          worker.onmessage = (ev) => {
+            const payload = ev.data || {};
+            stopWorker();
+            resolve(payload);
+          };
+
+          worker.onerror = (err) => {
+            stopWorker();
+            reject(new Error(err && err.message ? err.message : "Worker execution failed."));
+          };
+
+          worker.postMessage({
+            js,
+            traced,
+            call: callExpr,
+            maxNodes: 500,
+            maxDepth: 150
+          });
+        });
+      }
+
+      // Tree layout: leaves get consecutive x slots, each parent centered over children, y = depth * 76
+      function computeTreeLayout(nodes, tracedCount) {
+        const NODE_H = 32;
+        const Y_STEP = 76;
+        const X_GAP = 22;
+        const CHAR_W = 7.6;
+
+        const childrenMap = new Array(nodes.length);
+        for (let i = 0; i < nodes.length; i++) childrenMap[i] = [];
+        const roots = [];
+
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          const label = tracedCount > 1
+            ? n.name + "(" + (n.args.length ? n.args.join(", ") : "") + ")"
+            : (n.args.length ? n.args.join(", ") : "()");
+          n.pillLabel = label;
+          n.width = Math.max(40, Math.ceil(label.length * CHAR_W + 22));
+          n.height = NODE_H;
+          n.y = n.depth * Y_STEP;
+
+          if (n.parentId === null || n.parentId === undefined) {
+            roots.push(i);
+          } else if (childrenMap[n.parentId]) {
+            childrenMap[n.parentId].push(i);
+          }
+        }
+
+        let cursorX = 0;
+
+        function shiftSubtree(idx, dx) {
+          nodes[idx].x += dx;
+          const kids = childrenMap[idx];
+          for (let i = 0; i < kids.length; i++) {
+            shiftSubtree(kids[i], dx);
+          }
+        }
+
+        function layoutSubtree(idx) {
+          const node = nodes[idx];
+          const kids = childrenMap[idx];
+          if (kids.length === 0) {
+            node.x = cursorX + node.width / 2;
+            cursorX += node.width + X_GAP;
+            return {
+              minX: node.x - node.width / 2,
+              maxX: node.x + node.width / 2
+            };
+          }
+
+          let minX = Infinity;
+          let maxX = -Infinity;
+          let prevKidMaxX = -Infinity;
+          for (let i = 0; i < kids.length; i++) {
+            const b = layoutSubtree(kids[i]);
+            if (i > 0 && b.minX < prevKidMaxX + X_GAP) {
+              const shift = prevKidMaxX + X_GAP - b.minX;
+              shiftSubtree(kids[i], shift);
+              cursorX += shift;
+              b.minX += shift;
+              b.maxX += shift;
+            }
+            if (b.minX < minX) minX = b.minX;
+            if (b.maxX > maxX) maxX = b.maxX;
+            prevKidMaxX = Math.max(prevKidMaxX, b.maxX);
+          }
+
+          const firstChild = nodes[kids[0]];
+          const lastChild = nodes[kids[kids.length - 1]];
+          node.x = (firstChild.x + lastChild.x) / 2;
+
+          // Ensure wide parent pills don't overlap earlier subtrees or advance cursorX
+          const parentLeft = node.x - node.width / 2;
+          const parentRight = node.x + node.width / 2;
+          if (parentRight + X_GAP > cursorX) {
+            cursorX = parentRight + X_GAP;
+          }
+          if (parentLeft < minX) minX = parentLeft;
+          if (parentRight > maxX) maxX = parentRight;
+
+          return { minX, maxX };
+        }
+
+        let prevMaxX = -Infinity;
+        for (let r = 0; r < roots.length; r++) {
+          const b = layoutSubtree(roots[r]);
+          if (r > 0 && b.minX < prevMaxX + X_GAP) {
+            const shift = prevMaxX + X_GAP - b.minX;
+            shiftSubtree(roots[r], shift);
+            cursorX += shift;
+            prevMaxX = b.maxX + shift;
+          } else {
+            prevMaxX = Math.max(prevMaxX, b.maxX);
+          }
+        }
+
+        // Compute bounds for Fit
+        let minX = Infinity;
+        let maxX = -Infinity;
+        let minY = Infinity;
+        let maxY = -Infinity;
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (n.x - n.width / 2 < minX) minX = n.x - n.width / 2;
+          if (n.x + n.width / 2 > maxX) maxX = n.x + n.width / 2;
+          if (n.y - n.height / 2 < minY) minY = n.y - n.height / 2;
+          if (n.y + n.height / 2 > maxY) maxY = n.y + n.height / 2;
+        }
+
+        return {
+          childrenMap,
+          roots,
+          bounds: {
+            minX: minX - 28,
+            maxX: maxX + 28,
+            minY: minY - 36,
+            maxY: maxY + 36
+          }
+        };
+      }
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      function svgEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const k of Object.keys(attrs)) {
+            el.setAttribute(k, String(attrs[k]));
+          }
+        }
+        return el;
+      }
+
+      function buildTreeDom(run, tracedCount) {
+        treeViewport.textContent = "";
+        const nodes = run.nodes;
+        const events = run.events;
+
+        // Precompute enterStep and exitStep for each node
+        for (let i = 0; i < nodes.length; i++) {
+          nodes[i].enterStep = Infinity;
+          nodes[i].exitStep = Infinity;
+        }
+        for (let s = 0; s < events.length; s++) {
+          const ev = events[s];
+          if (ev.type === "ENTER") {
+            nodes[ev.nodeId].enterStep = s;
+          } else if (ev.type === "EXIT") {
+            nodes[ev.nodeId].exitStep = s;
+          }
+        }
+
+        const layout = computeTreeLayout(nodes, tracedCount);
+        const edgeLayer = svgEl("g", { id: "edge-layer" });
+        const nodeLayer = svgEl("g", { id: "node-layer" });
+        const badgeLayer = svgEl("g", { id: "badge-layer" });
+
+        const domNodes = new Array(nodes.length);
+
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          let edgeLine = null;
+          let badgeGroup = null;
+
+          if (n.parentId !== null && n.parentId !== undefined) {
+            const p = nodes[n.parentId];
+            const x1 = p.x;
+            const y1 = p.y + p.height / 2;
+            const x2 = n.x;
+            const y2 = n.y - n.height / 2 - 2;
+
+            edgeLine = svgEl("line", {
+              x1,
+              y1,
+              x2,
+              y2,
+              class: "tree-edge",
+              "marker-end": "url(#arrowhead)"
+            });
+            edgeLayer.appendChild(edgeLine);
+
+            if (n.ret !== null && n.ret !== undefined) {
+              const mx = (x1 + x2) / 2;
+              const my = (y1 + y2) / 2;
+              const badgeText = String(n.ret);
+              const bw = Math.max(22, Math.ceil(badgeText.length * 6.8 + 10));
+              badgeGroup = svgEl("g", { style: "display: none;" });
+              badgeGroup.appendChild(svgEl("rect", {
+                x: mx - bw / 2,
+                y: my - 9,
+                width: bw,
+                height: 18,
+                rx: 4,
+                class: "ret-badge-bg"
+              }));
+              const txt = svgEl("text", { x: mx, y: my, class: "ret-badge-text" });
+              txt.textContent = badgeText;
+              badgeGroup.appendChild(txt);
+              badgeLayer.appendChild(badgeGroup);
+            }
+          } else if (n.ret !== null && n.ret !== undefined) {
+            // Root return badge displayed cleanly just above the root pill
+            const badgeText = "→ " + String(n.ret);
+            const bw = Math.max(28, Math.ceil(badgeText.length * 6.8 + 12));
+            badgeGroup = svgEl("g", { style: "display: none;" });
+            badgeGroup.appendChild(svgEl("rect", {
+              x: n.x - bw / 2,
+              y: n.y - n.height / 2 - 24,
+              width: bw,
+              height: 18,
+              rx: 4,
+              class: "ret-badge-bg"
+            }));
+            const txt = svgEl("text", {
+              x: n.x,
+              y: n.y - n.height / 2 - 15,
+              class: "ret-badge-text"
+            });
+            txt.textContent = badgeText;
+            badgeGroup.appendChild(txt);
+            badgeLayer.appendChild(badgeGroup);
+          }
+
+          const g = svgEl("g", { style: "display: none;" });
+          const title = svgEl("title");
+          title.textContent = n.name + "(" + (n.args.length ? n.args.join(", ") : "") + ")" +
+            (n.ret !== null ? " -> " + n.ret : "");
+          g.appendChild(title);
+
+          const activeRing = svgEl("rect", {
+            x: n.x - n.width / 2 - 3.5,
+            y: n.y - n.height / 2 - 3.5,
+            width: n.width + 7,
+            height: n.height + 7,
+            rx: 19.5,
+            fill: "none",
+            stroke: "#93c5fd",
+            "stroke-width": 3,
+            style: "display: none;"
+          });
+
+          const pill = svgEl("rect", {
+            x: n.x - n.width / 2,
+            y: n.y - n.height / 2,
+            width: n.width,
+            height: n.height,
+            rx: 16,
+            fill: "#ffffff",
+            stroke: "#94a3b8",
+            "stroke-width": 1.5
+          });
+
+          const label = svgEl("text", {
+            x: n.x,
+            y: n.y,
+            class: "node-label",
+            fill: "#0f172a"
+          });
+          label.textContent = n.pillLabel;
+
+          g.appendChild(activeRing);
+          g.appendChild(pill);
+          g.appendChild(label);
+          nodeLayer.appendChild(g);
+
+          domNodes[i] = { g, activeRing, pill, label, edgeLine, badgeGroup };
+        }
+
+        treeViewport.appendChild(edgeLayer);
+        treeViewport.appendChild(nodeLayer);
+        treeViewport.appendChild(badgeLayer);
+
+        return { layout, domNodes };
+      }
+
+      function applyViewTransform() {
+        treeViewport.setAttribute(
+          "transform",
+          `translate(${viewState.tx}, ${viewState.ty}) scale(${viewState.scale})`
+        );
+      }
+
+      function fitTreeToView() {
+        if (!traceData || traceData.nodes.length === 0) return;
+        const rect = treeSvg.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const b = traceData.layout.bounds;
+        const treeW = Math.max(1, b.maxX - b.minX);
+        const treeH = Math.max(1, b.maxY - b.minY);
+        const scale = Math.min(1.4, Math.max(0.12, Math.min(rect.width / treeW, rect.height / treeH)));
+
+        const cx = (b.minX + b.maxX) / 2;
+        const cy = (b.minY + b.maxY) / 2;
+
+        viewState.scale = scale;
+        viewState.tx = rect.width / 2 - cx * scale;
+        viewState.ty = rect.height / 2 - cy * scale;
+        applyViewTransform();
+      }
+
+      function zoomAt(factor, clientX, clientY) {
+        const rect = treeSvg.getBoundingClientRect();
+        const px = clientX !== undefined ? clientX - rect.left : rect.width / 2;
+        const py = clientY !== undefined ? clientY - rect.top : rect.height / 2;
+
+        const nextScale = Math.min(4, Math.max(0.1, viewState.scale * factor));
+        const ratio = nextScale / viewState.scale;
+        viewState.tx = px - (px - viewState.tx) * ratio;
+        viewState.ty = py - (py - viewState.ty) * ratio;
+        viewState.scale = nextScale;
+        applyViewTransform();
+      }
+
+      // Pan & wheel zoom handlers
+      treeSvg.addEventListener("mousedown", (e) => {
+        if (e.button !== 0 || !traceData) return;
+        isDragging = true;
+        treeSvg.classList.add("dragging");
+        dragStart = { x: e.clientX, y: e.clientY, tx: viewState.tx, ty: viewState.ty };
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        viewState.tx = dragStart.tx + (e.clientX - dragStart.x);
+        viewState.ty = dragStart.ty + (e.clientY - dragStart.y);
+        applyViewTransform();
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!isDragging) return;
+        isDragging = false;
+        treeSvg.classList.remove("dragging");
+      });
+
+      treeSvg.addEventListener("wheel", (e) => {
+        if (!traceData) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+        zoomAt(factor, e.clientX, e.clientY);
+      }, { passive: false });
+
+      fitBtn.addEventListener("click", fitTreeToView);
+      zoomInBtn.addEventListener("click", () => zoomAt(1.2));
+      zoomOutBtn.addEventListener("click", () => zoomAt(1 / 1.2));
+      window.addEventListener("resize", () => {
+        if (traceData) fitTreeToView();
+      });
+
+      function updatePlaybackControls() {
+        const hasEvents = traceData && traceData.events.length > 0;
+        const total = hasEvents ? traceData.events.length : 0;
+
+        firstBtn.disabled = !hasEvents || currentStep <= 0;
+        prevBtn.disabled = !hasEvents || currentStep <= 0;
+        nextBtn.disabled = !hasEvents || currentStep >= total - 1;
+        lastBtn.disabled = !hasEvents || currentStep >= total - 1;
+        playBtn.disabled = !hasEvents;
+        stepSlider.disabled = !hasEvents;
+
+        if (hasEvents) {
+          stepSlider.min = "0";
+          stepSlider.max = String(total - 1);
+          stepSlider.value = String(currentStep);
+          stepCounterEl.textContent = (currentStep + 1) + " / " + total;
+        } else {
+          stepSlider.min = "0";
+          stepSlider.max = "0";
+          stepSlider.value = "0";
+          stepCounterEl.textContent = "0 / 0";
+        }
+        playBtn.textContent = isPlaying ? "Pause" : "Play";
+      }
+
+      function renderStep(stepIndex) {
+        if (!traceData || traceData.events.length === 0) return;
+
+        const events = traceData.events;
+        const nodes = traceData.nodes;
+        const domNodes = traceData.domNodes;
+        currentStep = Math.max(0, Math.min(events.length - 1, stepIndex));
+
+        const ev = events[currentStep];
+        const activeNode = nodes[ev.nodeId];
+
+        // Update caption
+        stepCaptionEl.classList.remove("muted");
+        const activeArgsStr = activeNode.args.length ? activeNode.args.join(", ") : "";
+        const activeCallText = activeNode.name + "(" + activeArgsStr + ")";
+
+        if (ev.type === "ENTER") {
+          if (activeNode.parentId !== null && activeNode.parentId !== undefined) {
+            const p = nodes[activeNode.parentId];
+            const pArgs = p.args.length ? p.args.join(", ") : "";
+            stepCaptionEl.textContent = `${p.name}(${pArgs}) calls ${activeCallText}`;
+          } else {
+            stepCaptionEl.textContent = `Start ${activeCallText}`;
+          }
+        } else {
+          stepCaptionEl.textContent = `${activeCallText} returns ${ev.ret}`;
+        }
+
+        // Update SVG nodes and edges
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          const dom = domNodes[i];
+          const entered = n.enterStep <= currentStep;
+          const exited = n.exitStep <= currentStep;
+          const isCurrent = i === ev.nodeId;
+
+          if (!entered) {
+            dom.g.style.display = "none";
+            if (dom.edgeLine) dom.edgeLine.style.display = "none";
+            if (dom.badgeGroup) dom.badgeGroup.style.display = "none";
+            continue;
+          }
+
+          dom.g.style.display = "";
+          if (dom.edgeLine) {
+            dom.edgeLine.style.display = "";
+            if (isCurrent && ev.type === "ENTER") {
+              dom.edgeLine.setAttribute("class", "tree-edge active-edge");
+              dom.edgeLine.setAttribute("marker-end", "url(#arrowhead-active)");
+            } else {
+              dom.edgeLine.setAttribute("class", "tree-edge");
+              dom.edgeLine.setAttribute("marker-end", "url(#arrowhead)");
+            }
+          }
+
+          if (dom.badgeGroup) {
+            dom.badgeGroup.style.display = exited ? "" : "none";
+          }
+
+          // Node fill / stroke / highlight
+          let fill = "#ffffff";
+          let stroke = "#94a3b8";
+          let strokeWidth = "1.5";
+          let textFill = "#0f172a";
+          let fontWeight = "500";
+
+          if (isCurrent) {
+            fill = "#dbeafe";
+            stroke = "#1a56db";
+            strokeWidth = "2.2";
+            textFill = "#1e3a8a";
+            fontWeight = "700";
+          } else if (exited) {
+            fill = "#ecfdf5";
+            stroke = "#16a34a";
+            strokeWidth = "1.5";
+            textFill = "#14532d";
+          }
+
+          if (n.isRepeat) {
+            stroke = "#d97706";
+            strokeWidth = "2";
+            dom.pill.setAttribute("stroke-dasharray", "5 3");
+          } else {
+            dom.pill.removeAttribute("stroke-dasharray");
+          }
+
+          dom.activeRing.style.display = isCurrent ? "" : "none";
+          dom.pill.setAttribute("fill", fill);
+          dom.pill.setAttribute("stroke", stroke);
+          dom.pill.setAttribute("stroke-width", strokeWidth);
+          dom.label.setAttribute("fill", textFill);
+          dom.label.setAttribute("font-weight", fontWeight);
+        }
+
+        updatePlaybackControls();
+      }
+
+      function stopPlayback() {
+        isPlaying = false;
+        if (playTimer !== null) {
+          clearTimeout(playTimer);
+          playTimer = null;
+        }
+        updatePlaybackControls();
+      }
+
+      function scheduleNextFrame() {
+        if (!isPlaying || !traceData) return;
+        const delay = Number(speedSelect.value) || 420;
+        playTimer = setTimeout(() => {
+          if (!isPlaying || !traceData) return;
+          if (currentStep < traceData.events.length - 1) {
+            renderStep(currentStep + 1);
+            scheduleNextFrame();
+          } else {
+            stopPlayback();
+          }
+        }, delay);
+      }
+
+      function startPlayback() {
+        if (!traceData || traceData.events.length === 0) return;
+        if (currentStep >= traceData.events.length - 1) {
+          renderStep(0);
+        }
+        isPlaying = true;
+        updatePlaybackControls();
+        scheduleNextFrame();
+      }
+
+      function togglePlayback() {
+        if (isPlaying) {
+          stopPlayback();
+        } else {
+          startPlayback();
+        }
+      }
+
+      firstBtn.addEventListener("click", () => {
+        stopPlayback();
+        renderStep(0);
+      });
+
+      prevBtn.addEventListener("click", () => {
+        stopPlayback();
+        renderStep(currentStep - 1);
+      });
+
+      nextBtn.addEventListener("click", () => {
+        stopPlayback();
+        renderStep(currentStep + 1);
+      });
+
+      lastBtn.addEventListener("click", () => {
+        if (!traceData) return;
+        stopPlayback();
+        renderStep(traceData.events.length - 1);
+      });
+
+      playBtn.addEventListener("click", togglePlayback);
+
+      stepSlider.addEventListener("input", () => {
+        stopPlayback();
+        renderStep(Number(stepSlider.value));
+      });
+
+      speedSelect.addEventListener("change", () => {
+        if (isPlaying) {
+          clearTimeout(playTimer);
+          scheduleNextFrame();
+        }
+      });
+
+      // Keyboard controls: Left, Right, Space
+      window.addEventListener("keydown", (e) => {
+        const active = document.activeElement;
+        const tag = active ? active.tagName : "";
+        if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") return;
+        if (!traceData || traceData.events.length === 0) return;
+
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          stopPlayback();
+          renderStep(currentStep - 1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          stopPlayback();
+          renderStep(currentStep + 1);
+        } else if (e.code === "Space" || e.key === " ") {
+          if (tag === "BUTTON" && active !== playBtn) return;
+          e.preventDefault();
+          togglePlayback();
+        }
+      });
+
+      function clearTree(emptyTitle, emptyDesc) {
+        stopPlayback();
+        traceData = null;
+        treeViewport.textContent = "";
+        emptyStateEl.querySelector("h2").textContent = emptyTitle || "No recursion tree";
+        emptyStateEl.querySelector("p").textContent = emptyDesc || "";
+        emptyStateEl.style.display = "flex";
+        stepCaptionEl.textContent = emptyTitle || "No recursion tree.";
+        stepCaptionEl.classList.add("muted");
+        updatePlaybackControls();
+      }
+
+      async function executeTrace(analysis, callExpr) {
+        if (!analysis || !analysis.js) {
+          setStatus("No translated JavaScript available to run.", "error");
+          return;
+        }
+
+        const traced = Array.isArray(analysis.traced) ? analysis.traced : [];
+        if (traced.length === 0) {
+          renderMeasurements(null);
+          clearTree(
+            "No recursion detected",
+            "The pasted C++ code does not appear to contain any recursive functions."
+          );
+          setStatus("No recursive functions detected in this C++ code.", "warning");
+          return;
+        }
+
+        setStatus("Running translated code in Web Worker...", "info");
+        stopPlayback();
+
+        try {
+          const run = await runInWorker(analysis.js, traced, callExpr);
+
+          if (!run.ok) {
+            renderMeasurements(null);
+            clearTree("Execution failed", run.error || "Unknown runtime error.");
+            setStatus(run.error || "Runtime error while executing traced code.", "error");
+            return;
+          }
+
+          if (!run.nodes || run.nodes.length === 0) {
+            renderMeasurements(run);
+            clearTree(
+              "No recursive calls traced",
+              "The call ran without invoking any traced recursive function."
+            );
+            setStatus("Call completed, but no traced recursive functions were invoked.", "warning");
+            return;
+          }
+
+          const { layout, domNodes } = buildTreeDom(run, traced.length);
+          traceData = {
+            nodes: run.nodes,
+            events: run.events,
+            layout,
+            domNodes
+          };
+          emptyStateEl.style.display = "none";
+          renderMeasurements(run);
+          fitTreeToView();
+          renderStep(0);
+
+          if (run.cut) {
+            setStatus(run.cutReason || "Tree was cut, use a smaller input.", "warning");
+          } else {
+            setStatus(
+              `Traced ${run.nodes.length} call${run.nodes.length === 1 ? "" : "s"} (${run.events.length} animation steps).`,
+              "info"
+            );
+          }
+
+          startPlayback();
+        } catch (err) {
+          renderMeasurements(null);
+          clearTree("Execution stopped", err.message);
+          setStatus(err.message, "warning");
+        }
+      }
+
+      async function handleAnalyze() {
+        const code = cppCodeEl.value;
+        if (!code.trim()) {
+          setStatus("Please paste some C++ code first.", "error");
+          return;
+        }
+        if (code.length > 12000) {
+          setStatus("Code exceeds the 12,000-character limit.", "error");
+          return;
+        }
+
+        analyzeBtn.disabled = true;
+        runBtn.disabled = true;
+        stopPlayback();
+        setStatus("Analyzing C++ code and translating...", "info");
+
+        try {
+          const response = await fetch("/.netlify/functions/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code })
+          });
+
+          const data = await response.json().catch(() => null);
+          if (!response.ok) {
+            const msg = (data && data.error) || `Server error (HTTP ${response.status}).`;
+            throw new Error(msg);
+          }
+
+          if (!data || typeof data.text !== "string") {
+            throw new Error("Unexpected response from analysis endpoint.");
+          }
+
+          const analysis = extractJsonFromText(data.text);
+          lastAnalysis = analysis;
+
+          renderAnalysis(analysis);
+
+          const defaultCall = typeof analysis.call === "string" ? analysis.call : "";
+          callInputEl.value = defaultCall;
+          callInputEl.disabled = false;
+          runBtn.disabled = false;
+
+          await executeTrace(analysis, defaultCall);
+        } catch (err) {
+          setStatus(err.message || "Analysis failed.", "error");
+        } finally {
+          analyzeBtn.disabled = false;
+          if (lastAnalysis) {
+            runBtn.disabled = false;
+          }
+        }
+      }
+
+      analyzeBtn.addEventListener("click", handleAnalyze);
+
+      runBtn.addEventListener("click", () => {
+        if (!lastAnalysis) return;
+        const callExpr = callInputEl.value.trim();
+        if (!callExpr) {
+          setStatus("Enter a call expression to run.", "error");
+          return;
+        }
+        executeTrace(lastAnalysis, callExpr);
+      });
+
+      callInputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !runBtn.disabled) {
+          e.preventDefault();
+          runBtn.click();
+        }
+      });
+
+      updatePlaybackControls();
+    })();
+  </script>
+</body>
+</html>
