@@ -31,36 +31,70 @@
       --red-border: #fecaca;
       --red-text: #991b1b;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --node-run-fill: #ffffff;
+      --node-run-stroke: #94a3b8;
+      --node-run-text: #0f172a;
+      --node-active-fill: #dbeafe;
+      --node-active-stroke: #1a56db;
+      --node-active-text: #1e3a8a;
+      --node-done-fill: #ecfdf5;
+      --node-done-stroke: #16a34a;
+      --node-done-text: #14532d;
+      --node-repeat-stroke: #d97706;
+      --edge: #94a3b8;
+      --edge-active: #1a56db;
+      --ring: #93c5fd;
+      --bp: #e11d48;
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
 
     html[data-theme="dark"] {
-      --bg: #000000;
-      --panel: #08080a;
-      --surface: #121215;
-      --border: #27272a;
-      --border-strong: #3f3f46;
-      --text: #ffffff;
-      --text-muted: #e4e4e7;
-      --text-subtle: #a1a1aa;
-      --accent: #ef4444;
-      --accent-hover: #dc2626;
-      --accent-soft: rgba(239, 68, 68, 0.22);
-      --accent-text: #fecaca;
-      --primary-btn: #dc2626;
-      --primary-btn-hover: #ef4444;
-      --green-bg: #18181b;
-      --green-badge: rgba(250, 204, 21, 0.16);
-      --green-border: #facc15;
-      --green-text: #fef08a;
-      --amber: #facc15;
-      --amber-bg: rgba(250, 204, 21, 0.15);
-      --amber-text: #fde047;
-      --red-bg: rgba(239, 68, 68, 0.18);
-      --red-border: #ef4444;
-      --red-text: #fecaca;
+      /* Surfaces: deep midnight indigo instead of flat black/grey */
+      --bg: #05060d;
+      --panel: #0b0d19;
+      --surface: #11142a;
+      --border: #232748;
+      --border-strong: #363c6b;
+      --text: #f5f7ff;
+      --text-muted: #d4d9f5;
+      --text-subtle: #98a0cf;
+      /* UI accent: violet */
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --accent-soft: rgba(139, 92, 246, 0.22);
+      --accent-text: #ddd6fe;
+      --primary-btn: #6d28d9;
+      --primary-btn-hover: #7c3aed;
+      /* Returned / success: emerald */
+      --green-bg: #06251f;
+      --green-badge: rgba(52, 211, 153, 0.16);
+      --green-border: #34d399;
+      --green-text: #a7f3d0;
+      /* Repeated / warning: amber */
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --amber-text: #fde68a;
+      /* Errors: rose */
+      --red-bg: rgba(244, 63, 94, 0.16);
+      --red-border: #fb7185;
+      --red-text: #fecdd3;
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.6);
+      /* Tree node states */
+      --node-run-fill: #121637;
+      --node-run-stroke: #818cf8;
+      --node-run-text: #e0e7ff;
+      --node-active-fill: #4c0f2e;
+      --node-active-stroke: #fb7185;
+      --node-active-text: #ffe4e6;
+      --node-done-fill: #062a24;
+      --node-done-stroke: #34d399;
+      --node-done-text: #a7f3d0;
+      --node-repeat-stroke: #fbbf24;
+      --edge: #4b5290;
+      --edge-active: #fb7185;
+      --ring: #f0abfc;
+      --bp: #fb7185;
     }
 
     *, *::before, *::after {
@@ -160,9 +194,9 @@
     }
 
     html[data-theme="dark"] .brand-badge {
-      color: #facc15;
-      background: rgba(250, 204, 21, 0.14);
-      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #67e8f9;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.45);
     }
 
     .app-header p {
@@ -259,10 +293,12 @@
     }
 
     html[data-theme="dark"] .code-gutter {
-      background: #050507;
+      background: #070816;
     }
 
     .gutter-line {
+      position: relative;
+      cursor: pointer;
       height: 20px;
       line-height: 20px;
       padding: 0 7px 0 4px;
@@ -272,6 +308,29 @@
       gap: 3px;
     }
 
+    .gutter-line::before {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      margin-top: -4.5px;
+      border-radius: 50%;
+      background: var(--bp);
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+
+    .gutter-line:hover::before {
+      opacity: 0.3;
+    }
+
+    .gutter-line.bp::before {
+      opacity: 1;
+      box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.22);
+    }
+
     .gutter-line.active {
       background: #dcfce7;
       color: #14532d;
@@ -279,8 +338,8 @@
     }
 
     html[data-theme="dark"] .gutter-line.active {
-      background: rgba(250, 204, 21, 0.22);
-      color: #fde047;
+      background: rgba(34, 211, 238, 0.2);
+      color: #67e8f9;
     }
 
     .code-area-wrap {
@@ -304,8 +363,8 @@
     }
 
     html[data-theme="dark"] .line-highlight-bar {
-      background: rgba(250, 204, 21, 0.16);
-      border-left-color: #facc15;
+      background: rgba(34, 211, 238, 0.12);
+      border-left-color: #22d3ee;
     }
 
     .code-input {
@@ -643,8 +702,23 @@
     .canvas-toolbar-right {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 5px;
       flex-shrink: 0;
+    }
+
+    .toolbar-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border-strong);
+      margin: 0 3px;
+    }
+
+    .icon-btn.toggle-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
     }
 
     .zoom-readout {
@@ -787,23 +861,23 @@
     }
 
     .swatch.running {
-      background: #ffffff;
-      border: 1.5px solid #94a3b8;
+      background: var(--node-run-fill);
+      border: 1.5px solid var(--node-run-stroke);
     }
 
     .swatch.active {
-      background: var(--accent-soft);
-      border: 2px solid var(--accent);
+      background: var(--node-active-fill);
+      border: 2px solid var(--node-active-stroke);
     }
 
     .swatch.returned {
-      background: var(--green-bg);
-      border: 1.5px solid var(--green-border);
+      background: var(--node-done-fill);
+      border: 1.5px solid var(--node-done-stroke);
     }
 
     .swatch.repeat {
-      background: #ffffff;
-      border: 2px dashed var(--amber);
+      background: var(--node-run-fill);
+      border: 2px dashed var(--node-repeat-stroke);
     }
 
     .hint-pill {
@@ -915,31 +989,31 @@
     }
 
     html[data-theme="dark"] .chip-btn.active {
-      border-color: #ef4444;
+      border-color: #8b5cf6;
       color: #ffffff;
     }
 
     html[data-theme="dark"] .status-line.info {
-      background: #121215;
-      border-color: #3f3f46;
+      background: var(--surface);
+      border-color: var(--border-strong);
       color: #ffffff;
     }
 
     html[data-theme="dark"] .status-line.warning {
-      border-color: #ca8a04;
+      border-color: #f59e0b;
     }
 
     html[data-theme="dark"] .code-editor-shell:focus-within {
-      background: #0d0d10;
+      background: #0d1022;
     }
 
     html[data-theme="dark"] .call-input {
-      background: #0d0d10;
+      background: #0d1022;
       color: #ffffff;
     }
 
     html[data-theme="dark"] .call-input:disabled {
-      background: #141418;
+      background: #0f1226;
       color: var(--text-subtle);
     }
 
@@ -947,50 +1021,34 @@
       background: var(--panel);
     }
 
+    html[data-theme="dark"] .stat-box:nth-child(1) {
+      border-top-color: #818cf8;
+    }
+
     html[data-theme="dark"] .stat-box:nth-child(2) {
-      border-top-color: #facc15;
+      border-top-color: #22d3ee;
     }
 
     html[data-theme="dark"] .kv-val.highlight-amber {
-      color: #fde047;
-      border-color: #ca8a04;
+      color: #fde68a;
+      border-color: #d97706;
     }
 
     html[data-theme="dark"] .event-pill.enter {
-      border-color: #ef4444;
-      color: #ffffff;
-      background: #7f1d1d;
+      border-color: #fb7185;
+      color: #ffe4e6;
+      background: #4c0f2e;
     }
 
     html[data-theme="dark"] .event-pill.exit {
-      border-color: #facc15;
-      color: #fef08a;
-      background: rgba(250, 204, 21, 0.16);
+      border-color: #34d399;
+      color: #a7f3d0;
+      background: rgba(52, 211, 153, 0.16);
     }
 
     html[data-theme="dark"] .legend,
     html[data-theme="dark"] .hint-pill {
-      background: rgba(8, 8, 10, 0.94);
-    }
-
-    html[data-theme="dark"] .swatch.running {
-      background: #111113;
-      border-color: #ffffff;
-    }
-
-    html[data-theme="dark"] .swatch.active {
-      background: #7f1d1d;
-      border-color: #ef4444;
-    }
-
-    html[data-theme="dark"] .swatch.returned {
-      background: #18181b;
-      border-color: #facc15;
-    }
-
-    html[data-theme="dark"] .swatch.repeat {
-      background: #111113;
-      border-color: #facc15;
+      background: rgba(11, 13, 25, 0.94);
     }
 
     .dot-grid-dot {
@@ -998,44 +1056,32 @@
     }
 
     html[data-theme="dark"] .dot-grid-dot {
-      fill: #242429;
+      fill: #1b1f3d;
     }
 
     .arrow-default {
-      fill: #94a3b8;
-    }
-
-    html[data-theme="dark"] .arrow-default {
-      fill: #71717a;
+      fill: var(--edge);
     }
 
     .arrow-active {
-      fill: var(--accent);
+      fill: var(--edge-active);
     }
 
     .active-ring {
       fill: none;
-      stroke: #93c5fd;
+      stroke: var(--ring);
       stroke-width: 3.5;
-    }
-
-    html[data-theme="dark"] .active-ring {
-      stroke: #facc15;
     }
 
     /* SVG tree styles */
     .tree-edge {
-      stroke: #94a3b8;
+      stroke: var(--edge);
       stroke-width: 1.75;
       fill: none;
     }
 
-    html[data-theme="dark"] .tree-edge {
-      stroke: #71717a;
-    }
-
     .tree-edge.active-edge {
-      stroke: var(--accent);
+      stroke: var(--edge-active);
       stroke-width: 2.5;
     }
 
@@ -1059,8 +1105,8 @@
     }
 
     html[data-theme="dark"] .ret-badge-bg {
-      fill: #18181b;
-      stroke: #facc15;
+      fill: #062a24;
+      stroke: #34d399;
     }
 
     .ret-badge-text {
@@ -1074,7 +1120,7 @@
     }
 
     html[data-theme="dark"] .ret-badge-text {
-      fill: #fef08a;
+      fill: #a7f3d0;
     }
 
     /* Responsive mobile stacking */
@@ -1132,7 +1178,7 @@
           <button type="button" class="chip-btn" data-example="memo">Main &amp; Memo</button>
         </div>
         <div class="code-editor-shell">
-          <div id="code-gutter" class="code-gutter" aria-hidden="true"></div>
+          <div id="code-gutter" class="code-gutter" role="group" aria-label="Line numbers. Click a number to toggle a breakpoint." title="Click a line number to toggle a breakpoint"></div>
           <div class="code-area-wrap">
             <div id="line-highlight-bar" class="line-highlight-bar" aria-hidden="true"></div>
             <textarea
@@ -1244,6 +1290,10 @@
           <button id="zoom-in-btn" type="button" class="icon-btn" title="Zoom in" aria-label="Zoom in">+</button>
           <button id="zoom-reset-btn" type="button" class="icon-btn" title="Actual size (100%)">1:1</button>
           <button id="fit-btn" type="button" class="icon-btn" title="Fit entire tree in view">Fit</button>
+          <button id="follow-btn" type="button" class="icon-btn toggle-btn" aria-pressed="false" title="Keep the executing node centered while stepping or playing">Follow</button>
+          <span class="toolbar-sep" aria-hidden="true"></span>
+          <button id="export-svg-btn" type="button" class="icon-btn" title="Download the current tree as SVG" disabled>&darr; SVG</button>
+          <button id="export-png-btn" type="button" class="icon-btn" title="Download the current tree as PNG" disabled>&darr; PNG</button>
         </div>
       </div>
 
@@ -1939,6 +1989,9 @@ self.onmessage = function (e) {
       const zoomResetBtn = document.getElementById("zoom-reset-btn");
       const zoomInBtn = document.getElementById("zoom-in-btn");
       const zoomOutBtn = document.getElementById("zoom-out-btn");
+      const followBtn = document.getElementById("follow-btn");
+      const exportSvgBtn = document.getElementById("export-svg-btn");
+      const exportPngBtn = document.getElementById("export-png-btn");
 
       // App state
       let lastAnalysis = null;
@@ -1953,6 +2006,9 @@ self.onmessage = function (e) {
       let playTimer = null;
       let activeCodeLine = null;
       let gutterLines = [];
+      const breakpoints = new Set();
+      let followMode = false;
+      let viewAnim = null;
 
       // SVG pan/zoom state
       let viewState = { tx: 0, ty: 0, scale: 1 };
@@ -1973,7 +2029,10 @@ self.onmessage = function (e) {
           localStorage.setItem("rtv-theme", isDark ? "dark" : "light");
         } catch (e) {}
         if (traceData && traceData.events.length > 0) {
+          const wasFollowing = followMode;
+          followMode = false;
           renderStep(currentStep);
+          followMode = wasFollowing;
         }
       }
 
@@ -2000,6 +2059,7 @@ self.onmessage = function (e) {
 
       function renderGutter() {
         const lineCount = Math.max(1, cppCodeEl.value.split("\n").length);
+        breakpoints.forEach((l) => { if (l > lineCount) breakpoints.delete(l); });
         if (gutterLines.length !== lineCount) {
           codeGutterEl.textContent = "";
           gutterLines = new Array(lineCount);
@@ -2008,6 +2068,7 @@ self.onmessage = function (e) {
             const div = document.createElement("div");
             div.className = "gutter-line";
             div.textContent = String(i + 1);
+            div.dataset.line = String(i + 1);
             frag.appendChild(div);
             gutterLines[i] = div;
           }
@@ -2015,8 +2076,26 @@ self.onmessage = function (e) {
         }
         for (let i = 0; i < gutterLines.length; i++) {
           gutterLines[i].classList.toggle("active", activeCodeLine === i + 1);
+          gutterLines[i].classList.toggle("bp", breakpoints.has(i + 1));
         }
         updateHighlightBarPosition();
+      }
+
+      codeGutterEl.addEventListener("click", (e) => {
+        const row = e.target.closest(".gutter-line");
+        if (!row) return;
+        const lineNum = Number(row.dataset.line);
+        if (!lineNum) return;
+        if (breakpoints.has(lineNum)) breakpoints.delete(lineNum);
+        else breakpoints.add(lineNum);
+        row.classList.toggle("bp", breakpoints.has(lineNum));
+      });
+
+      function breakpointHit() {
+        if (breakpoints.size === 0 || !traceData) return false;
+        if (cppCodeEl.value !== analyzedCppCode) return false;
+        const line = traceData.events[currentStep].line;
+        return typeof line === "number" && breakpoints.has(line);
       }
 
       function updateHighlightBarPosition() {
@@ -2619,6 +2698,52 @@ self.onmessage = function (e) {
         return { layout, domNodes };
       }
 
+      function cancelViewAnim() {
+        if (viewAnim !== null) {
+          cancelAnimationFrame(viewAnim);
+          viewAnim = null;
+        }
+      }
+
+      function panToNode(node, animate) {
+        if (!node) return;
+        const rect = treeSvg.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        cancelViewAnim();
+        const usableH = Math.max(120, rect.height - 46);
+        const targetTx = rect.width / 2 - node.x * viewState.scale;
+        const targetTy = usableH / 2 - node.y * viewState.scale;
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const sx = viewState.tx;
+        const sy = viewState.ty;
+        const dx = targetTx - sx;
+        const dy = targetTy - sy;
+        if (!animate || reduceMotion) {
+          viewState.tx = targetTx;
+          viewState.ty = targetTy;
+          applyViewTransform();
+          return;
+        }
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+        const dur = Math.min(320, Math.max(120, (Number(speedSelect.value) || 420) * 0.7));
+        const t0 = performance.now();
+        const tick = (now) => {
+          const t = Math.min(1, (now - t0) / dur);
+          const e = 1 - Math.pow(1 - t, 3);
+          viewState.tx = sx + dx * e;
+          viewState.ty = sy + dy * e;
+          applyViewTransform();
+          viewAnim = t < 1 ? requestAnimationFrame(tick) : null;
+        };
+        viewAnim = requestAnimationFrame(tick);
+      }
+
+      function currentActiveNode() {
+        if (!traceData || traceData.events.length === 0) return null;
+        const ev = traceData.events[currentStep];
+        return ev ? traceData.nodes[ev.nodeId] : null;
+      }
+
       function applyViewTransform() {
         treeViewport.setAttribute(
           "transform",
@@ -2628,6 +2753,7 @@ self.onmessage = function (e) {
       }
 
       function fitTreeToView() {
+        cancelViewAnim();
         if (!traceData || traceData.nodes.length === 0) return;
         const rect = treeSvg.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return;
@@ -2648,6 +2774,7 @@ self.onmessage = function (e) {
       }
 
       function resetZoom100() {
+        cancelViewAnim();
         if (!traceData || traceData.nodes.length === 0) return;
         const rect = treeSvg.getBoundingClientRect();
         const root = traceData.nodes[0];
@@ -2658,6 +2785,7 @@ self.onmessage = function (e) {
       }
 
       function zoomAt(factor, clientX, clientY) {
+        cancelViewAnim();
         const rect = treeSvg.getBoundingClientRect();
         const px = clientX !== undefined ? clientX - rect.left : rect.width / 2;
         const py = clientY !== undefined ? clientY - rect.top : rect.height / 2;
@@ -2673,6 +2801,7 @@ self.onmessage = function (e) {
       // Pan & wheel zoom handlers
       treeSvg.addEventListener("mousedown", (e) => {
         if (e.button !== 0 || !traceData) return;
+        cancelViewAnim();
         isDragging = true;
         treeSvg.classList.add("dragging");
         dragStart = { x: e.clientX, y: e.clientY, tx: viewState.tx, ty: viewState.ty };
@@ -2694,6 +2823,7 @@ self.onmessage = function (e) {
       treeSvg.addEventListener("wheel", (e) => {
         if (!traceData) return;
         e.preventDefault();
+        cancelViewAnim();
         const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
         zoomAt(factor, e.clientX, e.clientY);
       }, { passive: false });
@@ -2703,11 +2833,21 @@ self.onmessage = function (e) {
       zoomInBtn.addEventListener("click", () => zoomAt(1.2));
       zoomOutBtn.addEventListener("click", () => zoomAt(1 / 1.2));
       window.addEventListener("resize", () => {
-        if (traceData) fitTreeToView();
+        if (!traceData) return;
+        if (followMode) panToNode(currentActiveNode(), false);
+        else fitTreeToView();
+      });
+
+      followBtn.addEventListener("click", () => {
+        followMode = !followMode;
+        followBtn.setAttribute("aria-pressed", String(followMode));
+        if (followMode) panToNode(currentActiveNode(), true);
       });
 
       function updatePlaybackControls() {
         const hasEvents = traceData && traceData.events.length > 0;
+        exportSvgBtn.disabled = !hasEvents;
+        exportPngBtn.disabled = !hasEvents;
         const total = hasEvents ? traceData.events.length : 0;
 
         firstBtn.disabled = !hasEvents || currentStep <= 0;
@@ -2731,6 +2871,23 @@ self.onmessage = function (e) {
         playBtn.textContent = isPlaying ? "Pause" : "Play";
       }
 
+      function readNodePalette() {
+        const cs = getComputedStyle(document.documentElement);
+        const v = (name) => cs.getPropertyValue(name).trim();
+        return {
+          runFill: v("--node-run-fill"),
+          runStroke: v("--node-run-stroke"),
+          runText: v("--node-run-text"),
+          actFill: v("--node-active-fill"),
+          actStroke: v("--node-active-stroke"),
+          actText: v("--node-active-text"),
+          doneFill: v("--node-done-fill"),
+          doneStroke: v("--node-done-stroke"),
+          doneText: v("--node-done-text"),
+          repeatStroke: v("--node-repeat-stroke")
+        };
+      }
+
       function renderStep(stepIndex) {
         if (!traceData || traceData.events.length === 0) return;
 
@@ -2741,6 +2898,7 @@ self.onmessage = function (e) {
 
         const ev = events[currentStep];
         const activeNode = nodes[ev.nodeId];
+        const P = readNodePalette();
 
         stepCaptionEl.classList.remove("muted");
         const activeArgsStr = activeNode.args.length ? activeNode.args.join(", ") : "";
@@ -2798,28 +2956,26 @@ self.onmessage = function (e) {
             dom.badgeGroup.style.display = exited ? "" : "none";
           }
 
-          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-          let fill = isDark ? "#111113" : "#ffffff";
-          let stroke = isDark ? "#ffffff" : "#94a3b8";
+          let fill = P.runFill;
+          let stroke = P.runStroke;
           let strokeWidth = "1.6";
-          let textFill = isDark ? "#ffffff" : "#0f172a";
+          let textFill = P.runText;
           let fontWeight = "600";
 
           if (isCurrent) {
-            fill = isDark ? "#7f1d1d" : "#dbeafe";
-            stroke = isDark ? "#ef4444" : "#1a56db";
+            fill = P.actFill;
+            stroke = P.actStroke;
             strokeWidth = "2.4";
-            textFill = isDark ? "#ffffff" : "#1e3a8a";
+            textFill = P.actText;
             fontWeight = "700";
           } else if (exited) {
-            fill = isDark ? "#18181b" : "#ecfdf5";
-            stroke = isDark ? "#facc15" : "#16a34a";
-            strokeWidth = "1.6";
-            textFill = isDark ? "#fef08a" : "#14532d";
+            fill = P.doneFill;
+            stroke = P.doneStroke;
+            textFill = P.doneText;
           }
 
           if (n.isRepeat) {
-            stroke = isDark ? "#facc15" : "#d97706";
+            stroke = P.repeatStroke;
             strokeWidth = "2.2";
             dom.pill.setAttribute("stroke-dasharray", "5 3");
           } else {
@@ -2834,8 +2990,144 @@ self.onmessage = function (e) {
           dom.label.setAttribute("font-weight", fontWeight);
         }
 
+        if (followMode) panToNode(activeNode, true);
         updatePlaybackControls();
       }
+
+      // ---- Export (SVG / PNG) ----
+      const EXPORT_STYLE_PROPS = [
+        "fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-opacity",
+        "fill-opacity", "opacity", "font-family", "font-size", "font-weight",
+        "text-anchor", "dominant-baseline"
+      ];
+
+      // Copies resolved styles (so theme CSS variables become real colours) onto the clone
+      // and drops anything that is currently hidden or purely interactive.
+      function inlineExportStyles(src, dst) {
+        const srcKids = Array.from(src.children);
+        const dstKids = Array.from(dst.children);
+        for (let i = srcKids.length - 1; i >= 0; i--) {
+          const sEl = srcKids[i];
+          const dEl = dstKids[i];
+          if (sEl.tagName.toLowerCase() === "title") { dEl.remove(); continue; }
+          const cs = getComputedStyle(sEl);
+          if (cs.display === "none") { dEl.remove(); continue; }
+          if (sEl.tagName.toLowerCase() !== "g") {
+            EXPORT_STYLE_PROPS.forEach((prop) => {
+              const val = cs.getPropertyValue(prop);
+              if (val) dEl.style.setProperty(prop, val);
+            });
+          }
+          dEl.removeAttribute("class");
+          dEl.removeAttribute("filter");
+          if (dEl.style.display === "none") dEl.style.removeProperty("display");
+          inlineExportStyles(sEl, dEl);
+        }
+      }
+
+      function buildExportSvg() {
+        if (!traceData || traceData.nodes.length === 0) return null;
+        const bbox = treeViewport.getBBox();
+        if (!bbox.width || !bbox.height) return null;
+
+        const pad = 28;
+        const x = bbox.x - pad;
+        const y = bbox.y - pad;
+        const w = bbox.width + pad * 2;
+        const h = bbox.height + pad * 2;
+        const bg = getComputedStyle(document.documentElement).getPropertyValue("--panel").trim() || "#ffffff";
+
+        const out = document.createElementNS(SVG_NS, "svg");
+        out.setAttribute("xmlns", SVG_NS);
+        out.setAttribute("width", String(Math.ceil(w)));
+        out.setAttribute("height", String(Math.ceil(h)));
+        out.setAttribute("viewBox", x + " " + y + " " + w + " " + h);
+
+        const defs = document.createElementNS(SVG_NS, "defs");
+        ["arrowhead", "arrowhead-active"].forEach((id) => {
+          const srcMarker = treeSvg.querySelector("#" + id);
+          if (!srcMarker) return;
+          const marker = srcMarker.cloneNode(true);
+          const srcPath = srcMarker.querySelector("path");
+          const dstPath = marker.querySelector("path");
+          if (srcPath && dstPath) {
+            dstPath.style.setProperty("fill", getComputedStyle(srcPath).fill);
+            dstPath.removeAttribute("class");
+          }
+          defs.appendChild(marker);
+        });
+        out.appendChild(defs);
+
+        const bgRect = document.createElementNS(SVG_NS, "rect");
+        bgRect.setAttribute("x", String(x));
+        bgRect.setAttribute("y", String(y));
+        bgRect.setAttribute("width", String(w));
+        bgRect.setAttribute("height", String(h));
+        bgRect.setAttribute("fill", bg);
+        out.appendChild(bgRect);
+
+        const clone = treeViewport.cloneNode(true);
+        clone.removeAttribute("transform");
+        clone.removeAttribute("id");
+        inlineExportStyles(treeViewport, clone);
+        out.appendChild(clone);
+
+        return {
+          width: w,
+          height: h,
+          markup: new XMLSerializer().serializeToString(out)
+        };
+      }
+
+      function exportFileBase() {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const rootName = traceData && traceData.nodes[0] ? traceData.nodes[0].name : "tree";
+        return "recursion-tree-" + String(rootName).replace(/[^\w-]+/g, "_") + "-" + (isDark ? "dark" : "light");
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function exportSvg() {
+        const ex = buildExportSvg();
+        if (!ex) return;
+        downloadBlob(new Blob([ex.markup], { type: "image/svg+xml;charset=utf-8" }), exportFileBase() + ".svg");
+      }
+
+      function exportPng() {
+        const ex = buildExportSvg();
+        if (!ex) return;
+        const url = URL.createObjectURL(new Blob([ex.markup], { type: "image/svg+xml;charset=utf-8" }));
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(2, 8192 / Math.max(ex.width, ex.height), Math.sqrt(16000000 / (ex.width * ex.height)));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(ex.width * scale));
+          canvas.height = Math.max(1, Math.round(ex.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob((blob) => {
+            if (blob) downloadBlob(blob, exportFileBase() + ".png");
+            else setStatus("PNG export failed. Try the SVG export instead.", "warning");
+          }, "image/png");
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          setStatus("PNG export failed. Try the SVG export instead.", "warning");
+        };
+        img.src = url;
+      }
+
+      exportSvgBtn.addEventListener("click", exportSvg);
+      exportPngBtn.addEventListener("click", exportPng);
 
       function stopPlayback() {
         isPlaying = false;
@@ -2853,7 +3145,13 @@ self.onmessage = function (e) {
           if (!isPlaying || !traceData) return;
           if (currentStep < traceData.events.length - 1) {
             renderStep(currentStep + 1);
-            scheduleNextFrame();
+            if (breakpointHit()) {
+              const hitLine = traceData.events[currentStep].line;
+              stopPlayback();
+              setStatus("Paused at breakpoint on line " + hitLine + " (step " + (currentStep + 1) + "). Press Play to continue.", "info");
+            } else {
+              scheduleNextFrame();
+            }
           } else {
             stopPlayback();
           }
@@ -2862,6 +3160,7 @@ self.onmessage = function (e) {
 
       function startPlayback() {
         if (!traceData || traceData.events.length === 0) return;
+        if (statusLineEl.textContent.indexOf("Paused at breakpoint") === 0) clearStatus();
         if (currentStep >= traceData.events.length - 1) {
           renderStep(0);
         }
