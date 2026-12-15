@@ -683,6 +683,13 @@
       border: 1px solid #86efac;
     }
 
+    .event-pill.line {
+      display: inline-block;
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber);
+    }
+
     .caption-text {
       font-family: var(--font-mono);
       font-size: 13.5px;
@@ -1790,6 +1797,12 @@ self.onmessage = function (e) {
     }
   }
 
+  // Record an ordinary source statement against the currently executing call frame.
+  function __line(line) {
+    if (stack.length === 0 || typeof line !== "number" || !Number.isFinite(line) || line < 1) return;
+    events.push({ type: "LINE", nodeId: stack[stack.length - 1], line: line });
+  }
+
   function __enter(name, rawArgs) {
     var depth = stack.length;
     if (depth >= maxDepth) {
@@ -1889,14 +1902,14 @@ self.onmessage = function (e) {
       instrumentedJs + "\\n" +
       wrapLines + "\\n" +
       "return (" + call + ");";
-    fn = new Function("__enter", "__exit", "__site", "__setRet", runnerBody);
+    fn = new Function("__enter", "__exit", "__site", "__setRet", "__line", runnerBody);
   } catch (instSyntaxErr) {
     try {
       var fallbackBody =
         patchedJs + "\\n" +
         wrapLines + "\\n" +
         "return (" + call + ");";
-      fn = new Function("__enter", "__exit", "__site", "__setRet", fallbackBody);
+      fn = new Function("__enter", "__exit", "__site", "__setRet", "__line", fallbackBody);
     } catch (syntaxErr) {
       self.postMessage({
         ok: false,
@@ -1907,7 +1920,7 @@ self.onmessage = function (e) {
   }
 
   try {
-    var result = fn(__enter, __exit, __site, __setRet);
+    var result = fn(__enter, __exit, __site, __setRet, __line);
     self.postMessage({
       ok: true,
       nodes: nodes,
@@ -2914,6 +2927,10 @@ self.onmessage = function (e) {
           } else {
             stepCaptionEl.textContent = `Start ${activeCallText}`;
           }
+        } else if (ev.type === "LINE") {
+          eventPillEl.textContent = "EXECUTE";
+          eventPillEl.className = "event-pill line";
+          stepCaptionEl.textContent = `${activeCallText} executes line ${ev.line}`;
         } else {
           eventPillEl.textContent = "RETURN";
           eventPillEl.className = "event-pill exit";
