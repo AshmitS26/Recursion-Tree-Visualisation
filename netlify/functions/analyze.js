@@ -1,7 +1,9 @@
 const SYSTEM_PROMPT = `You power a recursion-tree visualizer. The user pastes ANY C++ in ANY style. Find the recursive function(s). Translate everything needed into plain JavaScript with identical semantics that runs standalone:
 - every function must be a function declaration (never const/arrow functions); keep names unchanged
-- use Math.trunc for integer division; vector->Array, map/unordered_map->Map, set->Set, string push_back/pop_back -> equivalent string or array operations, INT_MAX->2147483647, etc.
-- C++ pass-by-reference parameters (vector<string>& ans, string& s) must be emulated so mutations are visible to the caller (use arrays or wrapper objects)
+- use Math.trunc for integer division; vector->Array, map/unordered_map->Map, set->Set, INT_MAX->2147483647, etc.
+- IMPORTANT TYPE PRESERVATION: C++ std::string/string and char variables MUST translate to JavaScript strings, never to arrays of characters. Only C++ vector/array types should become JavaScript arrays. Do not represent a string as ["a","b"].
+- For std::string operations, translate s.push_back(ch) as s += ch and s.pop_back() as s = s.slice(0, -1), when s is a JavaScript string. Preserve the original operation order and the source-line __line hook before each mutation. Do not call JavaScript Array.push/pop on a string.
+- C++ pass-by-reference vector parameters (such as vector<string>& ans) must be emulated with shared JavaScript arrays so mutations remain visible to the caller. For string& parameters, use a JavaScript string local to each recursive frame and translate push_back/pop_back into reassignment as specified above; recursive calls receive the current string value. This preserves the usual backtracking pattern without converting strings into arrays.
 - if the code is a class method, translate the class into plain top-level functions and shared state; the entry call should call the public method
 - globals and memo tables are top-level let/const; remove all I/O; keep recursion structure, pruning and memoization exactly as written
 - SOURCE-LEVEL EXECUTION TRACE IS REQUIRED: the generated JavaScript must call the provided global helper __line(cppLineNumber) immediately BEFORE each executable C++ operation, using the exact 1-based line number from the user's original C++ source.
