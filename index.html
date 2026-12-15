@@ -170,28 +170,91 @@
       font-weight: 600;
     }
 
-    .code-input {
-      width: 100%;
-      min-height: 195px;
-      resize: vertical;
-      padding: 11px 12px;
+    .code-editor-shell {
+      display: flex;
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       background: var(--surface);
-      color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.5;
-      white-space: pre;
-      overflow-x: auto;
-      overflow-wrap: normal;
-      tab-size: 2;
+      height: 210px;
+      min-height: 150px;
+      max-height: 460px;
+      resize: vertical;
+      overflow: hidden;
       transition: border-color 0.15s, background-color 0.15s;
     }
 
-    .code-input:focus {
+    .code-editor-shell:focus-within {
       background: #ffffff;
       border-color: var(--accent);
+    }
+
+    .code-gutter {
+      width: 50px;
+      flex: 0 0 50px;
+      background: #f1f5f9;
+      border-right: 1px solid var(--border);
+      padding: 10px 0 24px;
+      overflow: hidden;
+      user-select: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    .gutter-line {
+      height: 20px;
+      line-height: 20px;
+      padding: 0 7px 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+
+    .gutter-line.active {
+      background: #dcfce7;
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .code-area-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .line-highlight-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 20px;
+      background: rgba(187, 247, 208, 0.55);
+      border-left: 3px solid #16a34a;
+      pointer-events: none;
+      z-index: 1;
+      display: none;
+    }
+
+    .code-input {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 10px 12px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 20px;
+      white-space: pre;
+      overflow: auto;
+      overflow-wrap: normal;
+      tab-size: 2;
     }
 
     .primary-btn {
@@ -872,13 +935,19 @@
           <button type="button" class="chip-btn" data-example="parens">Generate Parentheses</button>
           <button type="button" class="chip-btn" data-example="memo">Main &amp; Memo</button>
         </div>
-        <textarea
-          id="cpp-code"
-          class="code-input"
-          spellcheck="false"
-          wrap="off"
-          placeholder="Paste any C++ function, class Solution, or full program..."
-        ></textarea>
+        <div class="code-editor-shell">
+          <div id="code-gutter" class="code-gutter" aria-hidden="true"></div>
+          <div class="code-area-wrap">
+            <div id="line-highlight-bar" class="line-highlight-bar" aria-hidden="true"></div>
+            <textarea
+              id="cpp-code"
+              class="code-input"
+              spellcheck="false"
+              wrap="off"
+              placeholder="Paste any C++ function, class Solution, or full program..."
+            ></textarea>
+          </div>
+        </div>
       </div>
 
       <button id="analyze-btn" type="button" class="primary-btn">Analyze and draw</button>
@@ -1210,6 +1279,7 @@ self.onmessage = function (e) {
   var data = e.data || {};
   var js = String(data.js || "");
   var traced = Array.isArray(data.traced) ? data.traced : [];
+  var lineMap = data.lineMap && typeof data.lineMap === "object" ? data.lineMap : {};
   var call = String(data.call || "").trim().replace(/;+$/, "");
   var maxNodes = typeof data.maxNodes === "number" ? data.maxNodes : 500;
   var maxDepth = typeof data.maxDepth === "number" ? data.maxDepth : 150;
@@ -1234,12 +1304,245 @@ self.onmessage = function (e) {
     patchedJs = patchedJs.replace(constRe, "$1let$2");
   }
 
+  function tokenizeJs(src) {
+    var tokens = [];
+    var len = src.length;
+    var i = 0;
+    var prevSig = null;
+    var regexPrevWords = { return: 1, case: 1, throw: 1, typeof: 1, void: 1, delete: 1, else: 1 };
+    var regexPrevPunct = { "(": 1, "=": 1, ",": 1, "[": 1, "!": 1, "&": 1, "|": 1, "?": 1, ":": 1, ";": 1, "{": 1, "}": 1 };
+    while (i < len) {
+      var ch = src[i];
+      if (ch === " " || ch === "\\t" || ch === "\\r") {
+        var s0 = i;
+        while (i < len && (src[i] === " " || src[i] === "\\t" || src[i] === "\\r")) i++;
+        tokens.push({ type: "ws", value: src.slice(s0, i), hasNl: false });
+        continue;
+      }
+      if (ch === "\\n") {
+        i++;
+        tokens.push({ type: "ws", value: "\\n", hasNl: true });
+        continue;
+      }
+      if (ch === "/" && src[i + 1] === "/") {
+        var c0 = i;
+        i += 2;
+        while (i < len && src[i] !== "\\n") i++;
+        tokens.push({ type: "ws", value: src.slice(c0, i), hasNl: false });
+        continue;
+      }
+      if (ch === "/" && src[i + 1] === "*") {
+        var c1 = i;
+        i += 2;
+        var hasNl = false;
+        while (i < len && !(src[i] === "*" && src[i + 1] === "/")) {
+          if (src[i] === "\\n") hasNl = true;
+          i++;
+        }
+        if (i < len) i += 2;
+        tokens.push({ type: "ws", value: src.slice(c1, i), hasNl: hasNl });
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === "\`") {
+        var q = ch;
+        var q0 = i;
+        i++;
+        while (i < len) {
+          if (src[i] === "\\\\") { i += 2; continue; }
+          if (src[i] === q) { i++; break; }
+          i++;
+        }
+        var strTok = { type: "str", value: src.slice(q0, i) };
+        tokens.push(strTok);
+        prevSig = strTok;
+        continue;
+      }
+      if (ch === "/" && (!prevSig || (prevSig.type === "punct" && regexPrevPunct[prevSig.value]) || (prevSig.type === "id" && regexPrevWords[prevSig.value]))) {
+        var r0 = i;
+        i++;
+        var inClass = false;
+        while (i < len) {
+          if (src[i] === "\\\\") { i += 2; continue; }
+          if (src[i] === "[") inClass = true;
+          else if (src[i] === "]") inClass = false;
+          else if (src[i] === "/" && !inClass) { i++; break; }
+          else if (src[i] === "\\n") break;
+          i++;
+        }
+        while (i < len && /[a-z]/i.test(src[i])) i++;
+        var regTok = { type: "str", value: src.slice(r0, i) };
+        tokens.push(regTok);
+        prevSig = regTok;
+        continue;
+      }
+      if (/[A-Za-z_$]/.test(ch)) {
+        var id0 = i;
+        i++;
+        while (i < len && /[A-Za-z0-9_$]/.test(src[i])) i++;
+        var idTok = { type: "id", value: src.slice(id0, i) };
+        tokens.push(idTok);
+        prevSig = idTok;
+        continue;
+      }
+      if (/[0-9]/.test(ch)) {
+        var n0 = i;
+        i++;
+        while (i < len && /[0-9a-fA-FxX._eE+-]/.test(src[i])) {
+          if ((src[i] === "+" || src[i] === "-") && src[i - 1] !== "e" && src[i - 1] !== "E") break;
+          i++;
+        }
+        var numTok = { type: "num", value: src.slice(n0, i) };
+        tokens.push(numTok);
+        prevSig = numTok;
+        continue;
+      }
+      var pVal = ch;
+      if (ch === "=" && src[i + 1] === ">") { pVal = "=>"; i += 2; }
+      else i++;
+      var pTok = { type: "punct", value: pVal };
+      tokens.push(pTok);
+      prevSig = pTok;
+    }
+    return tokens;
+  }
+
+  function instrumentTracedJs(src) {
+    var tokens = tokenizeJs(src);
+    var out = [];
+    var scopeStack = [];
+    var pendingFnName = null;
+    var pendingInnerFn = false;
+    var callCounters = {};
+    var retCounters = {};
+
+    function nextSig(idx) {
+      var j = idx + 1;
+      while (j < tokens.length && tokens[j].type === "ws") j++;
+      return j < tokens.length ? tokens[j] : null;
+    }
+    function nextSameLineSig(idx) {
+      var j = idx + 1;
+      while (j < tokens.length && tokens[j].type === "ws") {
+        if (tokens[j].hasNl) return null;
+        j++;
+      }
+      return j < tokens.length ? tokens[j] : null;
+    }
+    function prevSig(idx) {
+      var j = idx - 1;
+      while (j >= 0 && tokens[j].type === "ws") j--;
+      return j >= 0 ? tokens[j] : null;
+    }
+    function activeTracedFn() {
+      var inner = 0;
+      for (var k = scopeStack.length - 1; k >= 0; k--) {
+        if (scopeStack[k].tracedName) {
+          return inner === 0 ? scopeStack[k].tracedName : null;
+        }
+        if (scopeStack[k].isFn) inner++;
+      }
+      return null;
+    }
+
+    for (var i = 0; i < tokens.length; i++) {
+      var tok = tokens[i];
+      if (tok.type === "id" && tok.value === "function") {
+        var ns = nextSig(i);
+        if (ns && ns.type === "id" && seenNames[ns.value] && scopeStack.length === 0) {
+          pendingFnName = ns.value;
+          callCounters[pendingFnName] = 0;
+          retCounters[pendingFnName] = 0;
+        } else {
+          pendingInnerFn = true;
+        }
+        out.push(tok.value);
+        continue;
+      }
+      if (tok.type === "punct" && tok.value === "=>") {
+        var afterArrow = nextSig(i);
+        if (afterArrow && afterArrow.value === "{") {
+          pendingInnerFn = true;
+        }
+        out.push(tok.value);
+        continue;
+      }
+      if (tok.type === "punct" && tok.value === "{") {
+        if (pendingFnName) {
+          scopeStack.push({ tracedName: pendingFnName, isFn: true });
+          pendingFnName = null;
+        } else if (pendingInnerFn) {
+          scopeStack.push({ tracedName: null, isFn: true });
+          pendingInnerFn = false;
+        } else {
+          scopeStack.push({ tracedName: null, isFn: false });
+        }
+        out.push(tok.value);
+        continue;
+      }
+      if (tok.type === "punct" && tok.value === "}") {
+        if (scopeStack.length > 0) scopeStack.pop();
+        out.push(tok.value);
+        continue;
+      }
+
+      var curFn = activeTracedFn();
+      if (curFn && tok.type === "id") {
+        var prev = prevSig(i);
+        var next = nextSig(i);
+        if (tok.value === "return" && (!prev || prev.value !== ".")) {
+          var rIdx = retCounters[curFn] || 0;
+          retCounters[curFn] = rIdx + 1;
+          var rList = (lineMap[curFn] && lineMap[curFn].returnLines) || [];
+          var rLine = rList.length > 0
+            ? rList[Math.min(rIdx, rList.length - 1)]
+            : ((lineMap[curFn] && lineMap[curFn].endLine) || null);
+          var rLineLit = rLine === null ? "null" : String(rLine);
+          var sameNext = nextSameLineSig(i);
+          if (!sameNext || sameNext.value === ";" || sameNext.value === "}") {
+            out.push("return (__setRet(" + rLineLit + "), undefined)");
+          } else {
+            out.push("return (__setRet(" + rLineLit + "), false) ? 0 : ");
+          }
+          continue;
+        }
+        if (seenNames[tok.value] && (!prev || (prev.value !== "." && prev.value !== "function")) && next && next.value === "(") {
+          var cIdx = callCounters[curFn] || 0;
+          callCounters[curFn] = cIdx + 1;
+          var cList = (lineMap[curFn] && lineMap[curFn].callSites) || [];
+          var cLine = cList.length > 0
+            ? cList[Math.min(cIdx, cList.length - 1)]
+            : ((lineMap[curFn] && lineMap[curFn].entryLine) || null);
+          var cLineLit = cLine === null ? "null" : String(cLine);
+          out.push("__site(" + cLineLit + ", " + tok.value + ")");
+          continue;
+        }
+      }
+      out.push(tok.value);
+    }
+    return out.join("");
+  }
+
   var nodes = [];
   var events = [];
   var stack = [];
+  var frameRetLines = {};
+  var pendingCallSiteLine = null;
   var seenStates = new Set();
   var maxObservedDepth = -1;
   var cutReason = null;
+
+  function __site(line, fn) {
+    return function () {
+      pendingCallSiteLine = line;
+      return fn.apply(this, arguments);
+    };
+  }
+
+  function __setRet(line) {
+    if (stack.length > 0) {
+      frameRetLines[stack[stack.length - 1]] = line;
+    }
+  }
 
   function __enter(name, rawArgs) {
     var depth = stack.length;
@@ -1254,6 +1557,12 @@ self.onmessage = function (e) {
       var err2 = new Error(cutReason);
       err2.__traceAbort = true;
       throw err2;
+    }
+
+    var callLine = pendingCallSiteLine;
+    pendingCallSiteLine = null;
+    if (callLine === null || callLine === undefined) {
+      callLine = (lineMap[name] && lineMap[name].entryLine) || null;
     }
 
     var argsArr = Array.prototype.slice.call(rawArgs || []);
@@ -1282,7 +1591,7 @@ self.onmessage = function (e) {
     };
     nodes.push(node);
     stack.push(id);
-    events.push({ type: "ENTER", nodeId: id });
+    events.push({ type: "ENTER", nodeId: id, line: callLine });
     return id;
   }
 
@@ -1290,9 +1599,14 @@ self.onmessage = function (e) {
     if (stack.length > 0 && stack[stack.length - 1] === id) {
       stack.pop();
     }
+    var nodeName = nodes[id].name;
+    var retLine = frameRetLines[id] !== undefined
+      ? frameRetLines[id]
+      : ((lineMap[nodeName] && lineMap[nodeName].endLine) || null);
+    delete frameRetLines[id];
     var retStr = formatShort(retVal, true);
     nodes[id].ret = retStr;
-    events.push({ type: "EXIT", nodeId: id, ret: retStr });
+    events.push({ type: "EXIT", nodeId: id, ret: retStr, line: retLine });
   }
 
   var wrapLines = validNames.map(function (name) {
@@ -1316,24 +1630,38 @@ self.onmessage = function (e) {
     );
   }).join("\\n");
 
-  var runnerBody =
-    patchedJs + "\\n" +
-    wrapLines + "\\n" +
-    "return (" + call + ");";
-
-  var fn;
+  var instrumentedJs = patchedJs;
   try {
-    fn = new Function("__enter", "__exit", runnerBody);
-  } catch (syntaxErr) {
-    self.postMessage({
-      ok: false,
-      error: "JS compilation error: " + (syntaxErr && syntaxErr.message ? syntaxErr.message : String(syntaxErr))
-    });
-    return;
+    instrumentedJs = instrumentTracedJs(patchedJs);
+  } catch (instErr) {
+    instrumentedJs = patchedJs;
+  }
+
+  var fn = null;
+  try {
+    var runnerBody =
+      instrumentedJs + "\\n" +
+      wrapLines + "\\n" +
+      "return (" + call + ");";
+    fn = new Function("__enter", "__exit", "__site", "__setRet", runnerBody);
+  } catch (instSyntaxErr) {
+    try {
+      var fallbackBody =
+        patchedJs + "\\n" +
+        wrapLines + "\\n" +
+        "return (" + call + ");";
+      fn = new Function("__enter", "__exit", "__site", "__setRet", fallbackBody);
+    } catch (syntaxErr) {
+      self.postMessage({
+        ok: false,
+        error: "JS compilation error: " + (syntaxErr && syntaxErr.message ? syntaxErr.message : String(syntaxErr))
+      });
+      return;
+    }
   }
 
   try {
-    var result = fn(__enter, __exit);
+    var result = fn(__enter, __exit, __site, __setRet);
     self.postMessage({
       ok: true,
       nodes: nodes,
@@ -1369,6 +1697,8 @@ self.onmessage = function (e) {
 `;
 
       // DOM elements
+      const codeGutterEl = document.getElementById("code-gutter");
+      const lineHighlightBarEl = document.getElementById("line-highlight-bar");
       const cppCodeEl = document.getElementById("cpp-code");
       const charCountEl = document.getElementById("char-count");
       const chipButtons = document.querySelectorAll(".chip-btn");
@@ -1415,6 +1745,7 @@ self.onmessage = function (e) {
 
       // App state
       let lastAnalysis = null;
+      let analyzedCppCode = "";
       let activeWorker = null;
       let activeTimeout = null;
       let workerBlobUrl = null;
@@ -1423,6 +1754,8 @@ self.onmessage = function (e) {
       let currentStep = 0;
       let isPlaying = false;
       let playTimer = null;
+      let activeCodeLine = null;
+      let gutterLines = [];
 
       // SVG pan/zoom state
       let viewState = { tx: 0, ty: 0, scale: 1 };
@@ -1432,6 +1765,7 @@ self.onmessage = function (e) {
       // Initialize default code
       cppCodeEl.value = EXAMPLES.fib;
       updateCharCount();
+      renderGutter();
 
       function updateCharCount() {
         const len = cppCodeEl.value.length;
@@ -1439,8 +1773,66 @@ self.onmessage = function (e) {
         charCountEl.style.color = len > 12000 ? "#991b1b" : "";
       }
 
+      function renderGutter() {
+        const lineCount = Math.max(1, cppCodeEl.value.split("\n").length);
+        if (gutterLines.length !== lineCount) {
+          codeGutterEl.textContent = "";
+          gutterLines = new Array(lineCount);
+          const frag = document.createDocumentFragment();
+          for (let i = 0; i < lineCount; i++) {
+            const div = document.createElement("div");
+            div.className = "gutter-line";
+            div.textContent = String(i + 1);
+            frag.appendChild(div);
+            gutterLines[i] = div;
+          }
+          codeGutterEl.appendChild(frag);
+        }
+        for (let i = 0; i < gutterLines.length; i++) {
+          gutterLines[i].classList.toggle("active", activeCodeLine === i + 1);
+        }
+        updateHighlightBarPosition();
+      }
+
+      function updateHighlightBarPosition() {
+        if (!activeCodeLine || activeCodeLine < 1) {
+          lineHighlightBarEl.style.display = "none";
+          return;
+        }
+        const topPx = 10 + (activeCodeLine - 1) * 20 - cppCodeEl.scrollTop;
+        lineHighlightBarEl.style.top = topPx + "px";
+        lineHighlightBarEl.style.display = "block";
+      }
+
+      function setActiveCodeLine(lineNum) {
+        activeCodeLine = typeof lineNum === "number" && lineNum >= 1 ? lineNum : null;
+        for (let i = 0; i < gutterLines.length; i++) {
+          gutterLines[i].classList.toggle("active", activeCodeLine === i + 1);
+        }
+        if (activeCodeLine) {
+          const lineTop = 10 + (activeCodeLine - 1) * 20;
+          const lineBottom = lineTop + 20;
+          const viewTop = cppCodeEl.scrollTop;
+          const viewBottom = viewTop + cppCodeEl.clientHeight;
+          if (lineTop < viewTop + 10) {
+            cppCodeEl.scrollTop = Math.max(0, lineTop - 24);
+          } else if (lineBottom > viewBottom - 20) {
+            cppCodeEl.scrollTop = Math.max(0, lineBottom - cppCodeEl.clientHeight + 28);
+          }
+          codeGutterEl.scrollTop = cppCodeEl.scrollTop;
+        }
+        updateHighlightBarPosition();
+      }
+
+      cppCodeEl.addEventListener("scroll", () => {
+        codeGutterEl.scrollTop = cppCodeEl.scrollTop;
+        updateHighlightBarPosition();
+      });
+
       cppCodeEl.addEventListener("input", () => {
         updateCharCount();
+        setActiveCodeLine(null);
+        renderGutter();
         chipButtons.forEach((b) => b.classList.remove("active"));
       });
 
@@ -1450,6 +1842,8 @@ self.onmessage = function (e) {
           if (EXAMPLES[key]) {
             cppCodeEl.value = EXAMPLES[key];
             updateCharCount();
+            setActiveCodeLine(null);
+            renderGutter();
             clearStatus();
             chipButtons.forEach((b) => b.classList.toggle("active", b === btn));
           }
@@ -1541,7 +1935,154 @@ self.onmessage = function (e) {
         return workerBlobUrl;
       }
 
-      function runInWorker(js, traced, callExpr) {
+      function extractCppLineMap(cppCode, tracedNames) {
+        const tracedSet = new Set(Array.isArray(tracedNames) ? tracedNames : []);
+        const map = {};
+        if (!cppCode || tracedSet.size === 0) return map;
+
+        const tokens = [];
+        let line = 1;
+        let i = 0;
+        const len = cppCode.length;
+        while (i < len) {
+          const ch = cppCode[i];
+          if (ch === "\n") {
+            line++;
+            i++;
+            continue;
+          }
+          if (ch === " " || ch === "\t" || ch === "\r") {
+            i++;
+            continue;
+          }
+          if (ch === "#") {
+            while (i < len && cppCode[i] !== "\n") {
+              if (cppCode[i] === "\\" && cppCode[i + 1] === "\n") {
+                line++;
+                i += 2;
+                continue;
+              }
+              i++;
+            }
+            continue;
+          }
+          if (ch === "/" && cppCode[i + 1] === "/") {
+            i += 2;
+            while (i < len && cppCode[i] !== "\n") i++;
+            continue;
+          }
+          if (ch === "/" && cppCode[i + 1] === "*") {
+            i += 2;
+            while (i < len && !(cppCode[i] === "*" && cppCode[i + 1] === "/")) {
+              if (cppCode[i] === "\n") line++;
+              i++;
+            }
+            if (i < len) i += 2;
+            continue;
+          }
+          if (ch === '"' || ch === "'") {
+            const q = ch;
+            i++;
+            while (i < len) {
+              if (cppCode[i] === "\\") {
+                if (cppCode[i + 1] === "\n") line++;
+                i += 2;
+                continue;
+              }
+              if (cppCode[i] === "\n") line++;
+              if (cppCode[i] === q) { i++; break; }
+              i++;
+            }
+            tokens.push({ type: "str", value: q, line });
+            continue;
+          }
+          if (/[A-Za-z_]/.test(ch)) {
+            const start = i;
+            i++;
+            while (i < len && /[A-Za-z0-9_]/.test(cppCode[i])) i++;
+            tokens.push({ type: "id", value: cppCode.slice(start, i), line });
+            continue;
+          }
+          if (ch === "-" && cppCode[i + 1] === ">") {
+            tokens.push({ type: "punct", value: "->", line });
+            i += 2;
+            continue;
+          }
+          tokens.push({ type: "punct", value: ch, line });
+          i++;
+        }
+
+        for (let t = 0; t < tokens.length; t++) {
+          const tok = tokens[t];
+          if (tok.type !== "id" || !tracedSet.has(tok.value)) continue;
+          if (!tokens[t + 1] || tokens[t + 1].value !== "(") continue;
+          const prev = t > 0 ? tokens[t - 1] : null;
+          if (prev && (prev.value === "." || prev.value === "->")) continue;
+
+          // Match parameter list (...)
+          let p = t + 1;
+          let pDepth = 0;
+          while (p < tokens.length) {
+            if (tokens[p].value === "(") pDepth++;
+            else if (tokens[p].value === ")") {
+              pDepth--;
+              if (pDepth === 0) break;
+            }
+            p++;
+          }
+          if (p >= tokens.length) continue;
+
+          // Skip trailing qualifiers like const, override, noexcept, -> Type
+          let q = p + 1;
+          while (
+            q < tokens.length &&
+            tokens[q].value !== "{" &&
+            tokens[q].value !== ";"
+          ) {
+            q++;
+          }
+          if (q >= tokens.length || tokens[q].value !== "{") continue;
+
+          // Found function body { ... }
+          let b = q;
+          let bDepth = 0;
+          while (b < tokens.length) {
+            if (tokens[b].value === "{") bDepth++;
+            else if (tokens[b].value === "}") {
+              bDepth--;
+              if (bDepth === 0) break;
+            }
+            b++;
+          }
+          const endIdx = b < tokens.length ? b : tokens.length - 1;
+          const entryLine = tok.line;
+          const endLine = tokens[endIdx].line;
+          const callSites = [];
+          const returnLines = [];
+
+          for (let k = q + 1; k < endIdx; k++) {
+            const inner = tokens[k];
+            if (inner.type !== "id") continue;
+            if (inner.value === "return") {
+              returnLines.push(inner.line);
+            } else if (
+              tracedSet.has(inner.value) &&
+              tokens[k + 1] &&
+              tokens[k + 1].value === "("
+            ) {
+              callSites.push(inner.line);
+            }
+          }
+
+          if (!map[tok.value]) {
+            map[tok.value] = { entryLine, endLine, callSites, returnLines };
+          }
+          t = endIdx;
+        }
+        return map;
+      }
+
+      function runInWorker(js, traced, callExpr, lineMap) {
         return new Promise((resolve, reject) => {
           stopWorker();
           const worker = new Worker(getWorkerUrl());
@@ -1566,6 +2107,7 @@ self.onmessage = function (e) {
           worker.postMessage({
             js,
             traced,
+            lineMap: lineMap || {},
             call: callExpr,
             maxNodes: 500,
             maxDepth: 150
@@ -1997,6 +2539,12 @@ self.onmessage = function (e) {
           stepCaptionEl.textContent = `${activeCallText} returns ${ev.ret}`;
         }
 
+        if (cppCodeEl.value === analyzedCppCode) {
+          setActiveCodeLine(ev.line || null);
+        } else {
+          setActiveCodeLine(null);
+        }
+
         for (let i = 0; i < nodes.length; i++) {
           const n = nodes[i];
           const dom = domNodes[i];
@@ -2165,6 +2713,7 @@ self.onmessage = function (e) {
       function clearTree(emptyTitle, emptyDesc) {
         stopPlayback();
         traceData = null;
+        setActiveCodeLine(null);
         treeViewport.textContent = "";
         emptyStateEl.querySelector("h2").textContent = emptyTitle || "No recursion tree";
         emptyStateEl.querySelector("p").textContent = emptyDesc || "";
@@ -2198,7 +2747,8 @@ self.onmessage = function (e) {
         stopPlayback();
 
         try {
-          const run = await runInWorker(analysis.js, traced, callExpr);
+          const lineMap = extractCppLineMap(analyzedCppCode || cppCodeEl.value, traced);
+          const run = await runInWorker(analysis.js, traced, callExpr, lineMap);
 
           if (!run.ok) {
             renderMeasurements(null);
@@ -2283,6 +2833,7 @@ self.onmessage = function (e) {
 
           const analysis = extractJsonFromText(data.text);
           lastAnalysis = analysis;
+          analyzedCppCode = code;
 
           renderAnalysis(analysis);
 
